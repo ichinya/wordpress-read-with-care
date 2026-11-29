@@ -297,7 +297,7 @@ final class Avela_Public {
 
     public static function new_comment( $data ) {
         if ( self::locked( absint( $data['comment_post_ID'] ?? 0 ) ) ) {
-            wp_die( 'Сначала подтвердите предупреждение в статье.', 'Avela', array( 'response' => 403 ) );
+            wp_die( 'Сначала подтвердите предупреждение в статье.', 'Read With Care', array( 'response' => 403 ) );
         }
         return $data;
     }
@@ -307,7 +307,7 @@ final class Avela_Public {
         if ( is_attachment() && Avela_Media::hidden( get_queried_object_id() ) ) {
             status_header( 404 );
             nocache_headers();
-            wp_die( 'Материал недоступен без подтверждения.', 'Avela', array( 'response' => 404 ) );
+            wp_die( 'Материал недоступен без подтверждения.', 'Read With Care', array( 'response' => 404 ) );
         }
     }
 

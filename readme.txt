@@ -1,4 +1,4 @@
-=== Avela ===
+=== Read With Care — Content Warnings ===
 Contributors: ichi-nya
 Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
@@ -12,7 +12,7 @@ Show a public teaser and an 18+ content warning on selected posts and pages. Rea
 
 == Description ==
 
-Avela lets editors tell readers what to expect before they open an article. Choose a warning for a post or page and write a teaser that anyone can read. The title stays visible. Until the reader confirms, the server sends the teaser and warning form in place of the full article.
+Read With Care lets editors tell readers what to expect before they open an article. Choose a warning for a post or page and write a teaser that anyone can read. The title stays visible. Until the reader confirms, the server sends the teaser and warning form in place of the full article.
 
 Readers can leave using the exit button or confirm that they are 18 or older to read the article at the same address. The form works with cookies enabled and JavaScript turned off. The editor interface and built-in reader messages are in Russian. Editors can customize the warning text and button labels.
 
@@ -22,9 +22,11 @@ Readers can leave using the exit button or confirm that they are 18 or older to 
 
 == Installation ==
 
-1. In Plugins > Add Plugin, choose Upload Plugin, select the Avela ZIP file, install it and activate it.
+If you previously installed the development version named Avela, deactivate it before activating Read With Care. Your warning assignments, templates and settings carry over.
+
+1. In Plugins > Add Plugin, choose Upload Plugin, select the Read With Care ZIP file, install it and activate it.
 2. Open the Warnings menu (Предупреждения). Review the three starter templates or add your own.
-3. Edit a post or page. In the Avela panel, choose a warning, enter the public teaser (Публичный анонс), and save. Other posts keep their usual behavior.
+3. Edit a post or page. In the Read With Care panel, choose a warning, enter the public teaser (Публичный анонс), and save. Other posts keep their usual behavior.
 4. Disable shared HTML caching for responses that depend on cookies at your host and CDN. Purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
 
 == Frequently Asked Questions ==
@@ -39,11 +41,11 @@ The first-party cookie `avela_browser` binds the form to the browser session. `a
 
 = Can I protect a direct link to an uploaded file? =
 
-Anyone with a direct file URL can still download it. Avela filters standard WordPress views and supplies indexing instructions for crawlers. If you serve a physical robots.txt file or host media on a separate domain, copy the appropriate rules from the plugin's diagnostics screen.
+Anyone with a direct file URL can still download it. Read With Care filters standard WordPress views and supplies indexing instructions for crawlers. If you serve a physical robots.txt file or host media on a separate domain, copy the appropriate rules from the plugin's diagnostics screen.
 
-= What happens when I deactivate Avela? =
+= What happens when I deactivate Read With Care? =
 
-WordPress resumes serving the articles under its usual visibility rules. Avela keeps the saved warnings, teasers and settings on deactivation.
+WordPress resumes serving the articles under its usual visibility rules. Read With Care keeps the saved warnings, teasers and settings on deactivation.
 
 == Screenshots ==
 
@@ -53,7 +55,7 @@ WordPress resumes serving the articles under its usual visibility rules. Avela k
 == Changelog ==
 
 = 0.1.3 =
-* Added sitemap and verified crawler settings for themes that integrate with Avela. Individual post warnings and WordPress passwords still apply.
+* Added sitemap and verified crawler settings for themes that integrate with Read With Care. Individual post warnings and WordPress passwords still apply.
 
 = 0.1.2 =
 * Made the exit button the primary action on the warning screen.

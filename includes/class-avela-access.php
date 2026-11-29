@@ -250,13 +250,13 @@ final class Avela_Access {
         $action = 'avela_reset' === ( $_POST['action'] ?? '' ) ? 'reset' : 'confirm';
         if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! self::request_origin_allowed() || ! self::restricted( $id )
             || ! is_post_publicly_viewable( $id ) || ! self::valid_token( $id, $action, wp_unslash( $_POST['avela_token'] ?? '' ) ) ) {
-            wp_die( 'Форма устарела. Вернитесь к статье и обновите страницу.', 'Avela', array( 'response' => 403 ) );
+            wp_die( 'Форма устарела. Вернитесь к статье и обновите страницу.', 'Read With Care', array( 'response' => 403 ) );
         }
         if ( 'reset' === $action ) {
             $grants = self::decode( $_COOKIE[ self::COOKIE ] ?? '' );
             unset( $grants[ self::key( $id ) ] );
             if ( ! self::write_grants( $grants ) ) {
-                wp_die( 'Не удалось сбросить подтверждение. Повторите попытку.', 'Avela', array( 'response' => 503 ) );
+                wp_die( 'Не удалось сбросить подтверждение. Повторите попытку.', 'Read With Care', array( 'response' => 503 ) );
             }
         } else {
             $providers = apply_filters( 'avela_providers', array( 'local' => new Avela_Local_Provider() ) );
@@ -264,22 +264,22 @@ final class Avela_Access {
             $provider = is_array( $providers ) ? ( $providers[ $required ] ?? null ) : null;
             $result = self::age_result( $required );
             if ( null === $result && ! $provider instanceof Avela_Age_Provider ) {
-                wp_die( 'Способ подтверждения сейчас недоступен. Материал остаётся закрытым.', 'Avela', array( 'response' => 503 ) );
+                wp_die( 'Способ подтверждения сейчас недоступен. Материал остаётся закрытым.', 'Read With Care', array( 'response' => 503 ) );
             }
             if ( null === $result ) {
                 try {
                     $result = $provider->verify( $id, wp_unslash( $_POST ) );
                 } catch ( Throwable $error ) {
-                    wp_die( 'Сервис подтверждения сейчас недоступен. Материал остаётся закрытым.', 'Avela', array( 'response' => 503 ) );
+                    wp_die( 'Сервис подтверждения сейчас недоступен. Материал остаётся закрытым.', 'Read With Care', array( 'response' => 503 ) );
                 }
             }
             $saved = is_array( $result ) ? self::grant( $id, $result )
                 : new WP_Error( 'avela_age_unknown', 'Сервис не вернул подтверждение. Материал остаётся закрытым.' );
             if ( is_wp_error( $saved ) ) {
-                wp_die( esc_html( $saved->get_error_message() ), 'Avela', array( 'response' => 403 ) );
+                wp_die( esc_html( $saved->get_error_message() ), 'Read With Care', array( 'response' => 403 ) );
             }
             if ( ! $saved ) {
-                wp_die( 'Подтверждение не сохранено. Разрешите cookie и повторите попытку.', 'Avela', array( 'response' => 403 ) );
+                wp_die( 'Подтверждение не сохранено. Разрешите cookie и повторите попытку.', 'Read With Care', array( 'response' => 403 ) );
             }
         }
         wp_safe_redirect( get_permalink( $id ), 303 );

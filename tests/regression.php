@@ -101,7 +101,7 @@ try {
     check_avela( in_array( $post_id, $teaser_search->posts, true ), 'Public search matches the manual teaser' );
 
     if ( in_array( '--http', $argv, true ) ) {
-        check_avela( in_array( 'avela/avela.php', get_option( 'active_plugins', array() ), true ), 'Plugin active for real HTTP checks' );
+        check_avela( in_array( plugin_basename( AVELA_DIR . 'avela.php' ), get_option( 'active_plugins', array() ), true ), 'Plugin active for real HTTP checks' );
         // Persist current registry before separate HTTP processes read it.
         Avela_Media::flush();
         $url = get_permalink( $post_id );

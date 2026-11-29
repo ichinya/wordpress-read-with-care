@@ -22,7 +22,7 @@ final class Avela_Admin {
 
     public static function boxes() {
         foreach ( array( 'post', 'page' ) as $type ) {
-            add_meta_box( 'avela-post', 'Avela · Предупреждение перед чтением', array( __CLASS__, 'post_box' ), $type, 'normal', 'high', array( '__block_editor_compatible_meta_box' => true ) );
+            add_meta_box( 'avela-post', 'Read With Care · Предупреждение перед чтением', array( __CLASS__, 'post_box' ), $type, 'normal', 'high', array( '__block_editor_compatible_meta_box' => true ) );
         }
         add_meta_box( 'avela-template', 'Текст и действия предупреждения', array( __CLASS__, 'template_box' ), 'avela_warning', 'normal', 'high' );
     }
@@ -121,16 +121,16 @@ final class Avela_Admin {
     }
 
     public static function menu() {
-        add_submenu_page( 'edit.php?post_type=avela_warning', 'Настройки Avela', 'Настройки и диагностика', 'manage_options', 'avela', array( __CLASS__, 'page' ) );
+        add_submenu_page( 'edit.php?post_type=avela_warning', 'Настройки Read With Care', 'Настройки и диагностика', 'manage_options', 'avela', array( __CLASS__, 'page' ) );
     }
 
     public static function rebuild() {
         Avela_Public::private_headers();
         if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
-            wp_die( 'Требуется отправка формы.', 'Avela', array( 'response' => 405 ) );
+            wp_die( 'Требуется отправка формы.', 'Read With Care', array( 'response' => 405 ) );
         }
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( 'Недостаточно прав.', 'Avela', array( 'response' => 403 ) );
+            wp_die( 'Недостаточно прав.', 'Read With Care', array( 'response' => 403 ) );
         }
         check_admin_referer( 'avela_rebuild' );
         Avela_Media::rebuild();
@@ -159,7 +159,7 @@ final class Avela_Admin {
             return;
         }
         $s = Avela::settings();
-        echo '<div class="wrap"><h1>Avela · Настройки предупреждений</h1><form method="post" action="options.php">';
+        echo '<div class="wrap"><h1>Read With Care · Настройки предупреждений</h1><form method="post" action="options.php">';
         settings_fields( 'avela' );
         echo '<table class="form-table"><tr><th>Область подтверждения</th><td><select name="avela_settings[scope]">';
         foreach ( array( 'post' => 'Только эта статья', 'warning' => 'Все статьи с тем же предупреждением' ) as $value => $label ) {
@@ -192,14 +192,14 @@ final class Avela_Admin {
             return;
         }
         if ( ( defined( 'WP_CACHE' ) && WP_CACHE ) || file_exists( WP_CONTENT_DIR . '/advanced-cache.php' ) ) {
-            echo '<div class="notice notice-error"><p><strong>Avela:</strong> обнаружен ранний кеш WordPress. Перед использованием предупреждений отключите общий HTML-кеш и очистите старые копии. Поздние фильтры плагина не могут исправить ответ, отданный до его загрузки.</p></div>';
+            echo '<div class="notice notice-error"><p><strong>Read With Care:</strong> обнаружен ранний кеш WordPress. Перед использованием предупреждений отключите общий HTML-кеш и очистите старые копии. Поздние фильтры плагина не могут исправить ответ, отданный до его загрузки.</p></div>';
         }
         if ( file_exists( ABSPATH . 'robots.txt' ) ) {
-            echo '<div class="notice notice-warning"><p><strong>Avela:</strong> физический robots.txt перекрывает правила WordPress. Перенесите правила из настроек Avela в этот файл.</p></div>';
+            echo '<div class="notice notice-warning"><p><strong>Read With Care:</strong> физический robots.txt перекрывает правила WordPress. Перенесите правила из настроек Read With Care в этот файл.</p></div>';
         }
         foreach ( Avela_Media::index() as $entry ) {
             if ( empty( $entry['ready'] ) ) {
-                echo '<div class="notice notice-error"><p><strong>Avela:</strong> реестр медиа не готов. Публичная выдача медиа временно закрыта; для uploads действуют консервативные правила robots. Пересоберите реестр в настройках Avela и проверьте ошибки записи БД/адаптеров.</p></div>';
+                echo '<div class="notice notice-error"><p><strong>Read With Care:</strong> реестр медиа не готов. Публичная выдача медиа временно закрыта; для uploads действуют консервативные правила robots. Пересоберите реестр в настройках Read With Care и проверьте ошибки записи БД/адаптеров.</p></div>';
                 break;
             }
         }
