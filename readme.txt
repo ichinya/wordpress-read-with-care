@@ -1,30 +1,65 @@
-=== Avela — предупреждения перед чтением ===
-Contributors: ichinya
+=== Avela ===
+Contributors: ichi-nya
+Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.2
-License: GPL-2.0-or-later
+Stable tag: 0.1.3
+License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Предупреждения 18+, ручной публичный анонс и серверная выдача полного материала после подтверждения.
+Show a public teaser and an 18+ content warning on selected posts and pages. Readers can leave or confirm their age to continue.
 
 == Description ==
-Библиотека шаблонов, один шаблон на статью/страницу, подписанные подтверждения, обычная форма без JavaScript, публичные REST/RSS-представления и правила для ограниченных медиа.
 
-Подтверждение является заявлением посетителя о возрасте. Внешние провайдеры не подключены. Прямые файлы не защищаются авторизацией. Кеш/CDN нужно настроить отдельно. Подробности и ограничения — в README.md.
+Avela lets editors tell readers what to expect before they open an article. Choose a warning for a post or page and write a teaser that anyone can read. The title stays visible. Until the reader confirms, the server sends the teaser and warning form in place of the full article.
+
+Readers can leave using the exit button or confirm that they are 18 or older to read the article at the same address. The form works with cookies enabled and JavaScript turned off. The editor interface and built-in reader messages are in Russian. Editors can customize the warning text and button labels.
+
+* Start with a template for adult content, strong language or sensitive material, or create your own. Each template has a heading, message, two action labels and an exit destination on your site.
+* Remember a confirmation for one article or for all articles that share a warning. Choose how long it lasts and whether readers need to confirm again when a warning changes.
+* Preview the article before and after confirmation. Standard archives and feeds use the public teaser. The WordPress REST API returns a public representation to readers who have yet to confirm.
 
 == Installation ==
-1. Загрузите каталог avela в wp-content/plugins.
-2. Активируйте Avela.
-3. Откройте «Предупреждения» и выберите предупреждение в редакторе нужной статьи.
-4. Отключите общий HTML-кеш и проверьте robots.txt по инструкции README.md.
+
+1. In Plugins > Add Plugin, choose Upload Plugin, select the Avela ZIP file, install it and activate it.
+2. Open the Warnings menu (Предупреждения). Review the three starter templates or add your own.
+3. Edit a post or page. In the Avela panel, choose a warning, enter the public teaser (Публичный анонс), and save. Other posts keep their usual behavior.
+4. Disable shared HTML caching for responses that depend on cookies at your host and CDN. Purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
+
+== Frequently Asked Questions ==
+
+= How does the age check work? =
+
+Readers declare that they are at least 18 by submitting the form. The built-in method does not request a date of birth, identity document or user account. It does not contact an external age verification provider.
+
+= What do the cookies store? =
+
+The first-party cookie `avela_browser` binds the form to the browser session. `avela_grants` remembers accepted warnings and `avela_age` stores the age declaration result. By default, confirmation applies to one article for the current session, for up to 12 hours. The administrator can set a duration from 1 to 720 hours.
+
+= Can I protect a direct link to an uploaded file? =
+
+Anyone with a direct file URL can still download it. Avela filters standard WordPress views and supplies indexing instructions for crawlers. If you serve a physical robots.txt file or host media on a separate domain, copy the appropriate rules from the plugin's diagnostics screen.
+
+= What happens when I deactivate Avela? =
+
+WordPress resumes serving the articles under its usual visibility rules. Avela keeps the saved warnings, teasers and settings on deactivation.
+
+== Screenshots ==
+
+1. A sensitive-content warning offers a prominent exit and a separate action to confirm and read.
+2. On a narrow screen, the exit button appears above the confirmation action.
 
 == Changelog ==
+
+= 0.1.3 =
+* Added sitemap and verified crawler settings for themes that integrate with Avela. Individual post warnings and WordPress passwords still apply.
+
 = 0.1.2 =
-Основное действие предупреждения — заметная кнопка выхода на главную. Подтверждение оформлено небольшим второстепенным действием.
+* Made the exit button the primary action on the warning screen.
 
 = 0.1.1 =
-Исправлены гонки и потеря реестра медиа, обходы коллекций и галерей, условные ответы 304, обработка повреждённых форм и провайдеров. Результат возраста отделён от принятия предупреждения. Добавлены диагностика и пересборка реестра.
+* Improved media index consistency, public collection filtering, cache handling and form validation. Added diagnostics and a media index rebuild action.
 
 = 0.1.0 =
-Первая версия: шаблоны, анонсы, подтверждение, ограничения публичной выдачи и реестр медиа.
+* Added warning templates, public teasers, per-article confirmation and restricted media indexing.

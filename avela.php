@@ -1,18 +1,19 @@
 <?php
 /**
- * Plugin Name: Avela — предупреждения перед чтением
- * Description: Публичные анонсы и серверное подтверждение предупреждений перед открытием статей.
- * Version: 0.1.2
+ * Plugin Name: Avela
+ * Description: Show a public teaser and an 18+ warning before readers open selected posts and pages.
+ * Version: 0.1.3
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Ichi-nya
  * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: avela
  */
 defined( 'ABSPATH' ) || exit;
-define( 'AVELA_VERSION', '0.1.2' );
+define( 'AVELA_VERSION', '0.1.3' );
 define( 'AVELA_DIR', plugin_dir_path( __FILE__ ) );
-foreach ( array( 'access', 'media', 'public', 'admin' ) as $avela_component ) {
+foreach ( array( 'access', 'media', 'public', 'indexing', 'admin' ) as $avela_component ) {
     require_once AVELA_DIR . 'includes/class-avela-' . $avela_component . '.php';
 }
 unset( $avela_component );
@@ -21,6 +22,7 @@ final class Avela {
     public static function settings() {
         return wp_parse_args( get_option( 'avela_settings', array() ), array(
             'scope' => 'post', 'hours' => 0, 'repeat' => 1, 'reset' => 1, 'images' => 1,
+            'public_sitemaps' => 1, 'search_bots' => 1,
         ) );
     }
 
@@ -85,4 +87,5 @@ register_activation_hook( __FILE__, array( 'Avela', 'activate' ) );
 Avela_Access::hooks();
 Avela_Media::hooks();
 Avela_Public::hooks();
+add_filter( 'liliadna_fox_public_read_request', array( 'Avela_Indexing', 'allow_public_read' ) );
 Avela_Admin::hooks();

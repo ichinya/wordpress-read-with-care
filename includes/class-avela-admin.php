@@ -149,7 +149,9 @@ final class Avela_Admin {
         Avela::purge();
         return array( 'scope' => 'warning' === ( $input['scope'] ?? '' ) ? 'warning' : 'post',
             'hours' => min( 720, absint( $input['hours'] ?? 0 ) ), 'repeat' => empty( $input['repeat'] ) ? 0 : 1,
-            'reset' => empty( $input['reset'] ) ? 0 : 1, 'images' => empty( $input['images'] ) ? 0 : 1 );
+            'reset' => empty( $input['reset'] ) ? 0 : 1, 'images' => empty( $input['images'] ) ? 0 : 1,
+            'public_sitemaps' => empty( $input['public_sitemaps'] ) ? 0 : 1,
+            'search_bots' => empty( $input['search_bots'] ) ? 0 : 1 );
     }
 
     public static function page() {
@@ -164,7 +166,9 @@ final class Avela_Admin {
             echo '<option value="' . esc_attr( $value ) . '" ' . selected( $s['scope'], $value, false ) . '>' . esc_html( $label ) . '</option>';
         }
         echo '</select></td></tr><tr><th>Срок, часы</th><td><input type="number" min="0" max="720" name="avela_settings[hours]" value="' . absint( $s['hours'] ) . '"><p class="description">0 — cookie текущего сеанса с предельным сроком 12 часов; 1–720 — заданный срок. До 12 последних подтверждений.</p></td></tr>';
-        foreach ( array( 'repeat' => 'Повторять после изменения предупреждения', 'reset' => 'Показывать кнопку «Скрыть материал»', 'images' => 'Исключать ограниченные изображения из поиска' ) as $key => $label ) {
+        foreach ( array( 'repeat' => 'Повторять после изменения предупреждения', 'reset' => 'Показывать кнопку «Скрыть материал»', 'images' => 'Исключать ограниченные изображения из поиска',
+            'public_sitemaps' => 'Открывать XML-карты сайта и их таблицы стилей без экрана входа темы',
+            'search_bots' => 'Пропускать подтверждённых роботов Яндекса (включая РСЯ и Метрику), Google и Bing через экран входа темы' ) as $key => $label ) {
             echo '<tr><th>' . esc_html( $label ) . '</th><td><input type="checkbox" name="avela_settings[' . esc_attr( $key ) . ']" value="1" ' . checked( $s[ $key ], 1, false ) . '></td></tr>';
         }
         echo '</table><p>Сохранение общих настроек сбрасывает предыдущие подтверждения. Нажатие кнопки — заявление о возрасте, способ <code>self_declared</code>. VK и внешние проверки пока не подключены.</p>';
