@@ -23,7 +23,8 @@ final class Avela_Media {
             return self::$index;
         }
         global $wpdb;
-        // The authoritative list comes from warning assignments, never a disposable derived index.
+        // The authoritative list comes from warning assignments and is cached in self::$index for this request.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cross-request staleness would affect media visibility.
         $ids = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '_avela_warning' AND m.meta_value <> '' AND m.meta_value <> '0'" ) );
         update_meta_cache( 'post', $ids );
         self::$index = array();
@@ -138,8 +139,13 @@ final class Avela_Media {
         }
     }
 
-    public static function sync( $id ) {
+    private static function stored_revision( $id ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Both sides of the index write must see concurrent updates.
+        return (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key='_avela_media_revision' LIMIT 1", $id ) );
+    }
+
+    public static function sync( $id ) {
         $was_building = self::$building;
         self::$building = true;
         try {
@@ -157,13 +163,13 @@ final class Avela_Media {
                 $revision = (string) get_post_meta( $id, '_avela_media_revision', true );
                 $entry = self::collect( $post );
                 $entry['revision'] = $revision;
-                $latest = (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key='_avela_media_revision' LIMIT 1", $id ) );
+                $latest = self::stored_revision( $id );
                 if ( $latest !== $revision ) {
                     continue;
                 }
                 update_post_meta( $id, '_avela_media_index', $entry );
                 // A later writer is still detected by index(), even if it races this final check.
-                $latest = (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key='_avela_media_revision' LIMIT 1", $id ) );
+                $latest = self::stored_revision( $id );
                 if ( $latest === $revision && get_post_meta( $id, '_avela_media_index', true ) === $entry ) {
                     delete_post_meta( $id, '_avela_media_dirty' );
                     return;
@@ -347,9 +353,16 @@ final class Avela_Media {
         global $wpdb;
         $file = get_post_meta( $attachment, '_wp_attached_file', true );
         $path = is_string( $file ) && '' !== $file ? '%' . $wpdb->esc_like( $file ) . '%' : '';
+        $image_class = '(^|[[:space:]"\'=])wp-image-' . absint( $attachment ) . '([[:space:]"\'/>]|$)';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Editor diagnostic reflects current published content and attachment assignments.
         return array_map( 'intval', $wpdb->get_col( $wpdb->prepare(
-            "SELECT DISTINCT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} t ON t.post_id=p.ID AND t.meta_key='_thumbnail_id' AND t.meta_value=%s WHERE p.ID<>%d AND p.post_status='publish' AND p.post_type IN ('post','page') AND (t.meta_id IS NOT NULL OR p.post_content LIKE %s OR p.post_content LIKE %s) AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} g WHERE g.post_id=p.ID AND g.meta_key='_avela_warning' AND g.meta_value<>'' AND g.meta_value<>'0') LIMIT 5",
-            (string) $attachment, $exclude, $path, '%wp-image-' . absint( $attachment ) . '%'
+            "SELECT DISTINCT p.ID FROM {$wpdb->posts} p
+             LEFT JOIN {$wpdb->postmeta} t ON t.post_id=p.ID AND t.meta_key='_thumbnail_id' AND t.meta_value=%s
+             WHERE p.ID<>%d AND p.post_status='publish' AND p.post_type IN ('post','page')
+             AND (t.meta_id IS NOT NULL OR (%s <> '' AND p.post_content LIKE %s) OR p.post_content REGEXP %s)
+             AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} g WHERE g.post_id=p.ID AND g.meta_key='_avela_warning' AND g.meta_value<>'' AND g.meta_value<>'0')
+             LIMIT 5",
+            (string) $attachment, $exclude, $path, $path, $image_class
         ) ) );
     }
 

@@ -5,7 +5,7 @@ final class Avela_Public {
     public static function hooks() {
         // Also covers archives personalized by a consent cookie. Earlier/CDN caches need deployment configuration.
         if ( ! is_admin() && ! defined( 'DONOTCACHEPAGE' ) ) {
-            define( 'DONOTCACHEPAGE', true );
+            define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- External page-cache API.
         }
         add_action( 'init', array( __CLASS__, 'prepare_request' ), -10000 );
         add_filter( 'wp_headers', array( __CLASS__, 'headers' ), PHP_INT_MAX );
@@ -25,7 +25,7 @@ final class Avela_Public {
         add_filter( 'wp_prepare_attachment_for_js', array( __CLASS__, 'media_js' ), PHP_INT_MAX, 2 );
         add_filter( 'pre_get_posts', array( __CLASS__, 'query' ) );
         add_filter( 'posts_where', array( __CLASS__, 'media_where' ), PHP_INT_MAX, 2 );
-        add_filter( 'posts_search', array( __CLASS__, 'search' ), PHP_INT_MAX, 2 );
+        add_filter( 'posts_search', array( __CLASS__, 'search' ), PHP_INT_MIN, 2 );
         add_filter( 'comments_clauses', array( __CLASS__, 'comments_sql' ), PHP_INT_MAX, 2 );
         add_filter( 'comment_feed_where', array( __CLASS__, 'comment_feed_sql' ) );
         add_filter( 'comments_array', array( __CLASS__, 'comments' ), PHP_INT_MAX, 2 );
@@ -240,28 +240,18 @@ final class Avela_Public {
         if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'edit_posts' ) ) || empty( $query->query_vars['search_terms'] ) ) {
             return $search;
         }
-        $gated = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} avela_gate WHERE avela_gate.post_id = {$wpdb->posts}.ID AND avela_gate.meta_key = '_avela_warning' AND avela_gate.meta_value <> '' AND avela_gate.meta_value <> '0')";
-        $parts = array();
-        $wildcard = $query->get( 'exact' ) ? '' : '%';
-        foreach ( $query->query_vars['search_terms'] as $term ) {
-            $exclude = '-' === substr( $term, 0, 1 );
-            $term = $exclude ? substr( $term, 1 ) : $term;
-            $like = $wildcard . $wpdb->esc_like( $term ) . $wildcard;
-            $op = $exclude ? 'NOT LIKE' : 'LIKE';
-            $join = $exclude ? ' AND ' : ' OR ';
-            $title = $wpdb->prepare( "{$wpdb->posts}.post_title $op %s", $like );
-            $raw = $wpdb->prepare( "{$wpdb->posts}.post_excerpt $op %s $join {$wpdb->posts}.post_content $op %s", $like, $like );
-            $teaser = $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->postmeta} avela_teaser WHERE avela_teaser.post_id = {$wpdb->posts}.ID AND avela_teaser.meta_key = '_avela_teaser' AND avela_teaser.meta_value LIKE %s)", $like );
-            if ( $exclude ) {
-                $teaser = 'NOT ' . $teaser;
-            }
-            $parts[] = "(($gated AND ($title $join $teaser)) OR (NOT $gated AND ($title $join ($raw))))";
-        }
-        $search = ' AND (' . implode( ' AND ', $parts ) . ')';
-        if ( ! is_user_logged_in() ) {
-            $search .= " AND ({$wpdb->posts}.post_password = '')";
-        }
-        return $search;
+        // Core has applied search_columns, exclusion prefixes, exact matching and password rules.
+        // Only the excerpt and body of a gated post need to refer to its public teaser.
+        $gated = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} g WHERE g.post_id = {$wpdb->posts}.ID AND g.meta_key = '_avela_warning' AND g.meta_value <> '' AND g.meta_value <> '0')";
+        $teaser = "(SELECT t.meta_value FROM {$wpdb->postmeta} t WHERE t.post_id = {$wpdb->posts}.ID AND t.meta_key = '_avela_teaser' ORDER BY t.meta_id LIMIT 1)";
+
+        // Core quotes LIKE values with single quotes. Skip each whole literal, including escaped and doubled quotes.
+        $literal = "'(?:[^'\\\\]++|\\\\.|'')*+'";
+        $column = '(?<![\w.])' . preg_quote( $wpdb->posts, '~' ) . '\.(?:post_content|post_excerpt)\b';
+        $projected = preg_replace_callback( "~$literal(*SKIP)(*F)|$column~s", static function ( $match ) use ( $gated, $teaser ) {
+            return "(CASE WHEN $gated THEN COALESCE($teaser, '') ELSE {$match[0]} END)";
+        }, $search );
+        return null === $projected ? ' AND 1=0 ' : $projected;
     }
 
     public static function comments_sql( $clauses, $query ) {

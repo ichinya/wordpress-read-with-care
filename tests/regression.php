@@ -100,6 +100,41 @@ try {
     $teaser_search = new WP_Query( array( 's' => 'Безопасный публичный анонс', 'fields' => 'ids' ) );
     check_avela( in_array( $post_id, $teaser_search->posts, true ), 'Public search matches the manual teaser' );
 
+    $ordinary = fixture_avela( 'post', 'Ordinary fixture', 'uniquebodyword' );
+    $search_args = array( 'fields' => 'ids', 'post__in' => array( $ordinary, $post_id ), 's' => 'uniquebodyword' );
+    $search = new WP_Query( $search_args + array( 'search_columns' => array( 'post_title' ) ) );
+    check_avela( empty( $search->posts ), 'Title-only search respects the requested columns on ordinary posts' );
+    $search = new WP_Query( $search_args + array( 'exact' => true, 'search_columns' => array( 'post_content' ) ) );
+    check_avela( in_array( $ordinary, $search->posts, true ), 'Exact content search retains ordinary posts' );
+    $prefix = static function () { return '!'; };
+    add_filter( 'wp_query_search_exclusion_prefix', $prefix );
+    $search_args['s'] = '!uniquebodyword';
+    $search = new WP_Query( $search_args );
+    remove_filter( 'wp_query_search_exclusion_prefix', $prefix );
+    check_avela( ! in_array( $ordinary, $search->posts, true ) && in_array( $post_id, $search->posts, true ), 'Native exclusion prefix works for ordinary and gated posts' );
+    $column_text = $wpdb->posts . '.post_content';
+    $named_column = fixture_avela( 'post', 'Ordinary title', $column_text );
+    $search = new WP_Query( array( 's' => $column_text, 'exact' => true, 'fields' => 'ids', 'post__in' => array( $named_column ) ) );
+    check_avela( in_array( $named_column, $search->posts, true ), 'Literal search text can be a qualified column name' );
+    $restrict_columns = static function () { return array( 'post_title' ); };
+    add_filter( 'post_search_columns', $restrict_columns );
+    $search = new WP_Query( array( 's' => 'публичный', 'fields' => 'ids', 'post__in' => array( $post_id ) ) );
+    remove_filter( 'post_search_columns', $restrict_columns );
+    check_avela( empty( $search->posts ), 'A title-only filter also excludes teaser-only matches' );
+
+    $image = fixture_avela( 'attachment', 'Diagnostic fixture', '' );
+    $empty_post = fixture_avela( 'post', 'Empty public article', '' );
+    $long_id = fixture_avela( 'post', 'Longer class', '<img class="wp-image-' . $image . '0">' );
+    $exact_class = fixture_avela( 'post', 'Exact class', '<img class="hero wp-image-' . $image . ' aligned">' );
+    $shared_cover = fixture_avela( 'post', 'Shared cover', '' );
+    update_post_meta( $shared_cover, '_thumbnail_id', $image );
+    $uses = Avela_Media::public_uses( $image, $post_id );
+    check_avela( in_array( $shared_cover, $uses, true ) && in_array( $exact_class, $uses, true ), 'Shared thumbnail and exact image class are detected without an attachment path' );
+    check_avela( ! in_array( $empty_post, $uses, true ) && ! in_array( $long_id, $uses, true ), 'Empty text and longer attachment IDs do not trigger editor warnings' );
+    update_post_meta( $image, '_wp_attached_file', '2099/02/diagnostic.jpg' );
+    $by_path = fixture_avela( 'post', 'Shared path', '<img src="/uploads/2099/02/diagnostic.jpg">' );
+    check_avela( in_array( $by_path, Avela_Media::public_uses( $image, $post_id ), true ), 'A shared attachment path is still detected' );
+
     if ( in_array( '--http', $argv, true ) ) {
         check_avela( in_array( plugin_basename( AVELA_DIR . 'avela.php' ), get_option( 'active_plugins', array() ), true ), 'Plugin active for real HTTP checks' );
         // Persist current registry before separate HTTP processes read it.

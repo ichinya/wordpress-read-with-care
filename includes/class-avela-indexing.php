@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Avela_Indexing {
     public static function allow_public_read( $allowed ) {
-        if ( $allowed || ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) ) {
+        if ( $allowed || ! in_array( Avela_Access::server_string( 'REQUEST_METHOD' ), array( 'GET', 'HEAD' ), true ) ) {
             return $allowed;
         }
         $settings = Avela::settings();
@@ -20,15 +20,16 @@ final class Avela_Indexing {
             return false;
         }
         $root = trailingslashit( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/' );
-        $path = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH );
+        $path = wp_parse_url( Avela_Access::server_string( 'REQUEST_URI' ), PHP_URL_PATH );
         if ( ! is_string( $path ) || 0 !== strpos( $path, $root ) ) {
             return false;
         }
         $relative = substr( $path, strlen( $root ) );
+        $keys = array_keys( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public read-only sitemap, only allowlisted parameter names are inspected.
         if ( '' === $relative || 'index.php' === $relative ) {
-            return ! array_diff( array_keys( $_GET ), array( 'sitemap', 'sitemap-subtype', 'sitemap-stylesheet', 'paged', 'sitemap_n', 'xsl' ) );
+            return ! array_diff( $keys, array( 'sitemap', 'sitemap-subtype', 'sitemap-stylesheet', 'paged', 'sitemap_n', 'xsl' ) );
         }
-        foreach ( array_keys( $_GET ) as $key ) {
+        foreach ( $keys as $key ) {
             if ( ! preg_match( '~^(?:ver|v|utm_[a-z_]+)$~D', $key ) ) {
                 return false;
             }
@@ -40,8 +41,8 @@ final class Avela_Indexing {
     }
 
     private static function verified_bot() {
-        $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $agent = Avela_Access::server_string( 'HTTP_USER_AGENT' );
+        $ip = Avela_Access::server_string( 'REMOTE_ADDR' );
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
             return false;
         }

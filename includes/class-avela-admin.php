@@ -104,8 +104,12 @@ final class Avela_Admin {
             Avela::purge();
         } elseif ( in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
             // Only an explicit canonical zero removes a warning. Missing/broken fields preserve it.
-            $warning = $_POST['avela_warning'] ?? null;
-            if ( is_string( $warning ) && preg_match( '/^(?:0|[1-9][0-9]*)$/D', $warning ) ) {
+            $warning = null;
+            if ( isset( $_POST['avela_warning'] ) ) {
+                $warning = is_string( $_POST['avela_warning'] ) ? wp_unslash( $_POST['avela_warning'] ) : false; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only a canonical numeric selection may change the warning.
+            }
+            $valid_warning = is_string( $warning ) && (string) absint( $warning ) === $warning;
+            if ( $valid_warning ) {
                 update_post_meta( $id, '_avela_warning', absint( $warning ) );
             } elseif ( null !== $warning && ! Avela_Access::restricted( $id ) ) {
                 // A malformed non-empty selection on a new post must not publish it unguarded.
@@ -114,7 +118,7 @@ final class Avela_Admin {
             if ( isset( $_POST['avela_teaser'] ) && is_string( $_POST['avela_teaser'] ) ) {
                 update_post_meta( $id, '_avela_teaser', sanitize_textarea_field( wp_unslash( $_POST['avela_teaser'] ) ) );
             }
-            if ( is_string( $warning ) && preg_match( '/^(?:0|[1-9][0-9]*)$/D', $warning ) ) {
+            if ( $valid_warning ) {
                 update_post_meta( $id, '_avela_adult', isset( $_POST['avela_adult'] ) && '1' === $_POST['avela_adult'] ? 1 : 0 );
             }
         }
@@ -126,7 +130,7 @@ final class Avela_Admin {
 
     public static function rebuild() {
         Avela_Public::private_headers();
-        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+        if ( 'POST' !== Avela_Access::server_string( 'REQUEST_METHOD' ) ) {
             wp_die( 'Требуется отправка формы.', 'Read With Care', array( 'response' => 405 ) );
         }
         if ( ! current_user_can( 'manage_options' ) ) {

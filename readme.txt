@@ -4,7 +4,7 @@ Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,8 +26,8 @@ If you previously installed the development version named Avela, deactivate it b
 
 1. In Plugins > Add Plugin, choose Upload Plugin, select the Read With Care ZIP file, install it and activate it.
 2. Open the Warnings menu (Предупреждения). Review the three starter templates or add your own.
-3. Edit a post or page. In the Read With Care panel, choose a warning, enter the public teaser (Публичный анонс), and save. Other posts keep their usual behavior.
-4. Disable shared HTML caching for responses that depend on cookies at your host and CDN. Purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
+3. Edit a post or page. In the Read With Care panel, choose a warning, enter the public teaser (Публичный анонс), and save.
+4. Read With Care sets a first-party browser cookie on the front end, including ordinary posts without warnings. Public pages, archives and REST responses send private, no-store cache headers. Disable shared page caching at your host and CDN for these responses and purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
 
 == Frequently Asked Questions ==
 
@@ -53,6 +53,9 @@ WordPress resumes serving the articles under its usual visibility rules. Read Wi
 2. On a narrow screen, the exit button appears above the confirmation action.
 
 == Changelog ==
+
+= 0.1.4 =
+* Preserved WordPress search column and exclusion settings, corrected shared-image diagnostics, and tightened confirmation form handling. Documented site-wide cache behavior.
 
 = 0.1.3 =
 * Added sitemap and verified crawler settings for themes that integrate with Read With Care. Individual post warnings and WordPress passwords still apply.

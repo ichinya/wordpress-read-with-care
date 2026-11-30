@@ -6,7 +6,16 @@ interface Avela_Age_Provider {
     public function verify( $post_id, array $input );
 }
 
-final class Avela_Local_Provider implements Avela_Age_Provider {
+/** Field names mapped to REST argument schemas, validated before verify() is called. */
+interface Avela_Form_Provider extends Avela_Age_Provider {
+    public function form_fields();
+}
+
+final class Avela_Local_Provider implements Avela_Form_Provider {
+    public function form_fields() {
+        return array();
+    }
+
     public function verify( $post_id, array $input ) {
         return array( 'status' => 'passed', 'threshold' => 18, 'method' => 'self_declared',
             'provider' => 'local', 'checked_at' => time(), 'expires_at' => time() + Avela_Access::lifetime() );
@@ -70,11 +79,17 @@ final class Avela_Access {
 
     public static function request_origin_allowed() {
         foreach ( array( 'HTTP_ORIGIN', 'HTTP_REFERER' ) as $header ) {
-            if ( ! empty( $_SERVER[ $header ] ) && ! self::same_origin( wp_unslash( $_SERVER[ $header ] ) ) ) {
+            if ( ! empty( $_SERVER[ $header ] ) && ! self::same_origin( self::server_string( $header ) ) ) {
                 return false;
             }
         }
         return true;
+    }
+
+    /** Callers validate the exact method, URI, origin, address or agent they expect. */
+    public static function server_string( $key ) {
+        return isset( $_SERVER[ $key ] ) && is_string( $_SERVER[ $key ] )
+            ? wp_unslash( $_SERVER[ $key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated according to the header's purpose.
     }
 
     public static function teaser( $id ) {
@@ -123,6 +138,16 @@ final class Avela_Access {
         return is_array( $data ) ? $data : array();
     }
 
+    private static function cookie_value( $name ) {
+        return isset( $_COOKIE[ $name ] ) && is_string( $_COOKIE[ $name ] )
+            ? wp_unslash( $_COOKIE[ $name ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decode() verifies the signature or browser_id() validates the exact hex format.
+    }
+
+    private static function browser_id() {
+        $value = self::cookie_value( self::CSRF );
+        return preg_match( '/^[a-f0-9]{48}$/D', $value ) ? $value : '';
+    }
+
     public static function editing( $id ) {
         return current_user_can( 'edit_post', $id ) && ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) );
     }
@@ -139,7 +164,7 @@ final class Avela_Access {
             && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_avela_preview_nonce'] ?? '' ) ), 'avela_preview_' . $id ) ) {
             return 'after' === $_GET['avela_preview'];
         }
-        $grants = self::decode( $_COOKIE[ self::COOKIE ] ?? '' );
+        $grants = self::decode( self::cookie_value( self::COOKIE ) );
         $grant = $grants[ self::key( $id ) ] ?? array();
         $provider = self::warning( $id )['provider'];
         return is_array( $grant ) && isset( $grant['v'], $grant['exp'], $grant['method'], $grant['provider'] )
@@ -165,15 +190,15 @@ final class Avela_Access {
     }
 
     public static function browser_cookie() {
-        if ( ! is_admin() && ( ! isset( $_COOKIE[ self::CSRF ] ) || ! is_string( $_COOKIE[ self::CSRF ] ) || ! preg_match( '/^[a-f0-9]{48}$/D', $_COOKIE[ self::CSRF ] ) ) ) {
+        if ( ! is_admin() && '' === self::browser_id() ) {
             self::cookie( self::CSRF, bin2hex( random_bytes( 24 ) ) );
         }
     }
 
     public static function token( $id, $action, $expires = null ) {
         $expires = $expires ?? time() + 2 * HOUR_IN_SECONDS;
-        $browser = $_COOKIE[ self::CSRF ] ?? '';
-        if ( ! is_string( $browser ) || ! preg_match( '/^[a-f0-9]{48}$/D', $browser ) ) {
+        $browser = self::browser_id();
+        if ( '' === $browser ) {
             return '';
         }
         return $expires . ':' . hash_hmac( 'sha256', $id . '|' . $action . '|' . $expires . '|'
@@ -181,7 +206,7 @@ final class Avela_Access {
     }
 
     public static function valid_token( $id, $action, $token ) {
-        if ( ! is_string( $token ) || strlen( $token ) > 100 || empty( $_COOKIE[ self::CSRF ] ) || ! is_string( $_COOKIE[ self::CSRF ] ) ) {
+        if ( ! is_string( $token ) || strlen( $token ) > 100 ) {
             return false;
         }
         $parts = explode( ':', $token );
@@ -198,14 +223,14 @@ final class Avela_Access {
         // A provider may return a full profile. Persist only the age decision, never its extra data.
         $result = array_intersect_key( $result, array_flip( array( 'status', 'threshold', 'method', 'provider', 'checked_at', 'expires_at' ) ) );
         $result['expires_at'] = min( $result['expires_at'], $now + self::lifetime() );
-        $ages = self::decode( $_COOKIE[ self::AGE_COOKIE ] ?? '', 'age' );
+        $ages = self::decode( self::cookie_value( self::AGE_COOKIE ), 'age' );
         $ages[ $result['provider'] ] = $result;
         $ages = array_slice( $ages, -4, null, true );
         $age_cookie = self::sign( $ages, 'age' );
         if ( strlen( $age_cookie ) > 3800 || ! self::cookie( self::AGE_COOKIE, $age_cookie, Avela::settings()['hours'] ? $now + self::lifetime() : 0 ) ) {
             return false;
         }
-        $grants = array_filter( self::decode( $_COOKIE[ self::COOKIE ] ?? '' ), function ( $g ) use ( $now ) {
+        $grants = array_filter( self::decode( self::cookie_value( self::COOKIE ) ), function ( $g ) use ( $now ) {
             return is_array( $g ) && ( $g['exp'] ?? 0 ) > $now;
         } );
         unset( $grants[ self::key( $id ) ] );
@@ -239,21 +264,62 @@ final class Avela_Access {
     }
 
     public static function age_result( $provider ) {
-        $ages = self::decode( $_COOKIE[ self::AGE_COOKIE ] ?? '', 'age' );
+        $ages = self::decode( self::cookie_value( self::AGE_COOKIE ), 'age' );
         $result = $ages[ $provider ] ?? null;
         return is_array( $result ) && self::valid_age_result( $result, $provider ) ? $result : null;
     }
 
+    private static function provider_input( $provider ) {
+        if ( ! $provider instanceof Avela_Form_Provider ) {
+            // The 0.1.3 extension contract delegates field validation to the installed adapter.
+            return wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- submit() checks the browser-bound token first.
+        }
+        $input = array();
+        $fields = $provider->form_fields();
+        if ( ! is_array( $fields ) ) {
+            return new WP_Error( 'avela_invalid_field_schema' );
+        }
+        foreach ( $fields as $name => $schema ) {
+            if ( ! is_string( $name ) || ! is_array( $schema ) || empty( $schema['type'] ) ) {
+                return new WP_Error( 'avela_invalid_field_schema' );
+            }
+            if ( ! isset( $_POST[ $name ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- submit() has verified the signed form.
+                if ( true === ( $schema['required'] ?? false ) ) {
+                    return new WP_Error( 'avela_missing_field' );
+                }
+                continue;
+            }
+            $value = wp_unslash( $_POST[ $name ] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated against the provider schema below.
+            $valid = rest_validate_value_from_schema( $value, $schema, $name );
+            if ( is_wp_error( $valid ) ) {
+                return $valid;
+            }
+            $input[ $name ] = rest_sanitize_value_from_schema( $value, $schema, $name );
+            if ( is_wp_error( $input[ $name ] ) ) {
+                return $input[ $name ];
+            }
+        }
+        return $input;
+    }
+
     public static function submit() {
         Avela_Public::private_headers();
-        $id = isset( $_POST['post_id'] ) && is_string( $_POST['post_id'] ) && preg_match( '/^[1-9][0-9]*$/D', $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
-        $action = 'avela_reset' === ( $_POST['action'] ?? '' ) ? 'reset' : 'confirm';
-        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! self::request_origin_allowed() || ! self::restricted( $id )
-            || ! is_post_publicly_viewable( $id ) || ! self::valid_token( $id, $action, wp_unslash( $_POST['avela_token'] ?? '' ) ) ) {
+        // These three values identify and authenticate the public form before any mutation.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $post_id = is_string( $_POST['post_id'] ?? null ) ? wp_unslash( $_POST['post_id'] ) : '';
+        $requested = is_string( $_POST['action'] ?? null ) ? wp_unslash( $_POST['action'] ) : '';
+        $token = is_string( $_POST['avela_token'] ?? null ) ? wp_unslash( $_POST['avela_token'] ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $id = absint( $post_id );
+        $actions = array( 'avela_confirm' => 'confirm', 'avela_reset' => 'reset' );
+        $action = $actions[ $requested ] ?? '';
+        if ( 'POST' !== self::server_string( 'REQUEST_METHOD' ) || ! $id || (string) $id !== $post_id || '' === $action
+            || ! self::request_origin_allowed() || ! self::restricted( $id ) || ! is_post_publicly_viewable( $id )
+            || ! self::valid_token( $id, $action, $token ) ) {
             wp_die( 'Форма устарела. Вернитесь к статье и обновите страницу.', 'Read With Care', array( 'response' => 403 ) );
         }
         if ( 'reset' === $action ) {
-            $grants = self::decode( $_COOKIE[ self::COOKIE ] ?? '' );
+            $grants = self::decode( self::cookie_value( self::COOKIE ) );
             unset( $grants[ self::key( $id ) ] );
             if ( ! self::write_grants( $grants ) ) {
                 wp_die( 'Не удалось сбросить подтверждение. Повторите попытку.', 'Read With Care', array( 'response' => 503 ) );
@@ -268,7 +334,8 @@ final class Avela_Access {
             }
             if ( null === $result ) {
                 try {
-                    $result = $provider->verify( $id, wp_unslash( $_POST ) );
+                    $input = self::provider_input( $provider );
+                    $result = is_wp_error( $input ) ? null : $provider->verify( $id, $input );
                 } catch ( Throwable $error ) {
                     wp_die( 'Сервис подтверждения сейчас недоступен. Материал остаётся закрытым.', 'Read With Care', array( 'response' => 503 ) );
                 }
