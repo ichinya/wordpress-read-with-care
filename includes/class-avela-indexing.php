@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Avela_Indexing {
     public static function allow_public_read( $allowed ) {
-        if ( $allowed || ! in_array( Avela_Access::server_string( 'REQUEST_METHOD' ), array( 'GET', 'HEAD' ), true ) ) {
+        if ( $allowed || ! in_array( Avela_Access::request_method(), array( 'GET', 'HEAD' ), true ) ) {
             return $allowed;
         }
         $settings = Avela::settings();
@@ -20,7 +20,9 @@ final class Avela_Indexing {
             return false;
         }
         $root = trailingslashit( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/' );
-        $path = wp_parse_url( Avela_Access::server_string( 'REQUEST_URI' ), PHP_URL_PATH );
+        $uri = filter_var( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), FILTER_VALIDATE_REGEXP,
+            array( 'options' => array( 'regexp' => '~^/(?!/)[^\x00-\x20\x7f\x5c\x23]*$~D' ) ) );
+        $path = false === $uri ? null : wp_parse_url( $uri, PHP_URL_PATH );
         if ( ! is_string( $path ) || 0 !== strpos( $path, $root ) ) {
             return false;
         }
@@ -41,9 +43,9 @@ final class Avela_Indexing {
     }
 
     private static function verified_bot() {
-        $agent = Avela_Access::server_string( 'HTTP_USER_AGENT' );
-        $ip = Avela_Access::server_string( 'REMOTE_ADDR' );
-        if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+        $agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+        $ip = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+        if ( false === $ip ) {
             return false;
         }
         if ( preg_match( '~\b(?:Yandex(?:Bot|Images|Video|MobileBot|AccessibilityBot|RenderResourcesBot|Webmaster|Pagechecker|Direct(?:Dyn)?|Partner|Metrika)|YaDirectFetcher)\b~i', $agent ) ) {

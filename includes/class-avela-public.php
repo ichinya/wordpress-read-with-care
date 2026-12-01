@@ -2,6 +2,8 @@
 defined( 'ABSPATH' ) || exit;
 
 final class Avela_Public {
+    private static $theme_template;
+
     public static function hooks() {
         // Also covers archives personalized by a consent cookie. Earlier/CDN caches need deployment configuration.
         if ( ! is_admin() && ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -34,7 +36,7 @@ final class Avela_Public {
         add_filter( 'comment_text', array( __CLASS__, 'comment_text' ), PHP_INT_MAX, 2 );
         add_filter( 'preprocess_comment', array( __CLASS__, 'new_comment' ) );
         add_action( 'template_redirect', array( __CLASS__, 'redirect' ), -100 );
-        add_action( 'template_redirect', array( __CLASS__, 'buffer' ), -95 );
+        add_filter( 'template_include', array( __CLASS__, 'media_template' ), PHP_INT_MAX );
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
         add_action( 'wp_head', array( __CLASS__, 'head' ), 1 );
         add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
@@ -119,6 +121,7 @@ final class Avela_Public {
         return '<form class="avela-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
             . '<input type="hidden" name="action" value="avela_' . esc_attr( $action ) . '">'
             . '<input type="hidden" name="post_id" value="' . absint( $id ) . '">'
+            . '<input type="hidden" name="avela_nonce" value="' . esc_attr( wp_create_nonce( 'avela_reader_' . $action . '_' . $id ) ) . '">'
             . '<input type="hidden" name="avela_token" value="' . esc_attr( Avela_Access::token( $id, $action ) ) . '">'
             . '<button type="submit" class="avela-button">' . esc_html( $label ) . '</button></form>';
     }
@@ -305,10 +308,23 @@ final class Avela_Public {
         wp_enqueue_style( 'avela', plugins_url( 'assets/avela.css', AVELA_DIR . 'avela.php' ), array(), AVELA_VERSION );
     }
 
-    public static function buffer() {
-        if ( ! is_feed() && ! is_robots() && ! is_trackback() ) {
-            ob_start( array( __CLASS__, 'strip_media_html' ) );
+    public static function media_template( $template ) {
+        if ( ! is_string( $template ) || '' === $template || is_feed() || is_robots() || is_trackback() || ! Avela_Media::index() ) {
+            return $template;
         }
+        $path = realpath( $template );
+        if ( ! $path || ! is_file( $path ) || ! is_readable( $path ) || ! in_array( pathinfo( $path, PATHINFO_EXTENSION ), array( 'php', 'html' ), true ) ) {
+            return $template;
+        }
+        if ( function_exists( 'wp_start_template_enhancement_output_buffer' ) ) {
+            add_filter( 'wp_template_enhancement_output_buffer', array( __CLASS__, 'strip_media_html' ), PHP_INT_MAX );
+        }
+        self::$theme_template = $path;
+        return __DIR__ . '/media-template.php';
+    }
+
+    public static function theme_template() {
+        return self::$theme_template;
     }
 
     public static function strip_media_html( $html ) {

@@ -69,6 +69,23 @@ function http_avela( $url, array $cookies = array(), $fields = null, array $head
     return array( 'status' => $status, 'headers' => $header_text, 'body' => substr( $raw, $size ), 'cookies' => $cookie );
 }
 
+function reader_form_avela( $html, $id, $action ) {
+    $processor = new WP_HTML_Tag_Processor( $html );
+    $fields = array( 'action' => 'avela_' . $action, 'post_id' => $id );
+    foreach ( array( 'avela_nonce', 'avela_token' ) as $name ) {
+        while ( $processor->next_tag( 'INPUT' ) ) {
+            if ( $name === $processor->get_attribute( 'name' ) ) {
+                $fields[ $name ] = $processor->get_attribute( 'value' );
+                break;
+            }
+        }
+        if ( empty( $fields[ $name ] ) ) {
+            throw new RuntimeException( 'Missing reader form field ' . $name );
+        }
+    }
+    return $fields;
+}
+
 function site_consent_avela( $url ) {
     $before = http_avela( $url );
     if ( false !== strpos( $before['body'], 'name="liliadna_consent_token"' ) ) {

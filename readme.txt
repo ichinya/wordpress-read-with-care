@@ -4,7 +4,7 @@ Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,9 @@ WordPress resumes serving the articles under its usual visibility rules. Read Wi
 2. On a narrow screen, the exit button appears above the confirmation action.
 
 == Changelog ==
+
+= 0.1.5 =
+* Reader forms now verify a WordPress nonce and a browser-bound token. Providers receive only declared fields. Request headers and cookies are validated when read. Media filtering uses the WordPress template buffer or a scoped fallback on legacy and streaming sites.
 
 = 0.1.4 =
 * Preserved WordPress search column and exclusion settings, corrected shared-image diagnostics, and tightened confirmation form handling. Documented site-wide cache behavior.

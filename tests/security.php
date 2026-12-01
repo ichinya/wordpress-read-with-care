@@ -168,7 +168,7 @@ try {
     add_filter( 'wp_die_handler', $die_handler );
     $old_method = $_SERVER['REQUEST_METHOD'] ?? null;
     $_SERVER['REQUEST_METHOD'] = 'POST';
-    $_POST = array( 'action' => 'avela_confirm', 'post_id' => (string) $post_id, 'avela_token' => Avela_Access::token( $post_id, 'confirm' ) );
+    $_POST = reader_form_avela( Avela_Public::form( $post_id, 'confirm', 'Read' ), (string) $post_id, 'confirm' );
     try {
         Avela_Access::submit();
         $closed_error = false;
@@ -247,10 +247,8 @@ try {
             'If-Modified-Since: Wed, 01 Jan 2031 00:00:00 GMT',
         ) );
         audit_avela( 200 === $conditional['status'] && false !== strpos( $conditional['body'], 'AVELA_SECURITY_PUBLIC' ), 'Conditional feed request cannot reuse a pre-restriction body through HTTP 304' );
-        preg_match( '/name="avela_token" value="([^"]+)"/', $before['body'], $token );
-        $cross_origin = http_avela( admin_url( 'admin-post.php' ), $before['cookies'], array(
-            'action' => 'avela_confirm', 'post_id' => $post_id, 'avela_token' => html_entity_decode( $token[1] ?? '' ),
-        ), array( 'Origin: https://untrusted.example' ) );
+        $form = reader_form_avela( $before['body'], $post_id, 'confirm' );
+        $cross_origin = http_avela( admin_url( 'admin-post.php' ), $before['cookies'], $form, array( 'Origin: https://untrusted.example' ) );
         audit_avela( 403 === $cross_origin['status'], 'Cross-origin confirmation is denied even with a captured form token' );
         $bad_form = http_avela( admin_url( 'admin-post.php' ), $before['cookies'], array(
             'action' => 'avela_confirm', 'post_id' => $post_id, 'avela_token' => array( 'bad' ),

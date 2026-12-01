@@ -175,8 +175,10 @@ try {
         check_avela( false === strpos( $feed['body'], $secret ) && false !== strpos( $feed['body'], 'Безопасный' ), 'RSS contains only the teaser' );
         $robots = http_avela( home_url( '/robots.txt' ) );
         check_avela( false !== strpos( $robots['body'], 'avela-secret-fixture*' ), 'Actual robots.txt contains file exclusion rules' );
-        preg_match( '/name="avela_token" value="([^"]+)"/', $before['body'], $match );
-        $fields = array( 'action' => 'avela_confirm', 'post_id' => $post_id, 'avela_token' => html_entity_decode( $match[1] ?? '' ) );
+        $fields = reader_form_avela( $before['body'], $post_id, 'confirm' );
+        $missing_nonce = $fields;
+        unset( $missing_nonce['avela_nonce'] );
+        check_avela( 403 === http_avela( admin_url( 'admin-post.php' ), $before['cookies'], $missing_nonce )['status'], 'Both the WordPress nonce and the browser token are required' );
         $bad = http_avela( admin_url( 'admin-post.php' ), array(), $fields );
         check_avela( 403 === $bad['status'], 'Cross-browser HTTP form submission is denied' );
         $accepted = http_avela( admin_url( 'admin-post.php' ), $before['cookies'], $fields );
@@ -189,8 +191,7 @@ try {
         check_avela( false === strpos( $fresh['body'], $secret ), 'Fresh visitor after accepted visit still gets warning' );
         $accepted_feed = http_avela( add_query_arg( 'feed', 'rss2', home_url( '/' ) ), $accepted['cookies'] );
         check_avela( false === strpos( $accepted_feed['body'], $secret ), 'Feed stays public even with accepted cookie' );
-        preg_match( '/name="avela_token" value="([^"]+)"/', $after['body'], $reset_match );
-        $reset = http_avela( admin_url( 'admin-post.php' ), $accepted['cookies'], array( 'action' => 'avela_reset', 'post_id' => $post_id, 'avela_token' => html_entity_decode( $reset_match[1] ?? '' ) ) );
+        $reset = http_avela( admin_url( 'admin-post.php' ), $accepted['cookies'], reader_form_avela( $after['body'], $post_id, 'reset' ) );
         check_avela( 303 === $reset['status'], 'Reset uses the same no-JavaScript form flow' );
         $hidden = http_avela( $url, $reset['cookies'] );
         check_avela( false === strpos( $hidden['body'], $secret ), 'Reset hides the material again' );

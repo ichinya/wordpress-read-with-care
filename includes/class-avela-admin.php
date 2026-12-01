@@ -130,7 +130,7 @@ final class Avela_Admin {
 
     public static function rebuild() {
         Avela_Public::private_headers();
-        if ( 'POST' !== Avela_Access::server_string( 'REQUEST_METHOD' ) ) {
+        if ( 'POST' !== Avela_Access::request_method() ) {
             wp_die( 'Требуется отправка формы.', 'Read With Care', array( 'response' => 405 ) );
         }
         if ( ! current_user_can( 'manage_options' ) ) {

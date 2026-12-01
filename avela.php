@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Read With Care — Content Warnings
  * Description: Show a public teaser and an 18+ warning before readers open selected posts and pages.
- * Version: 0.1.4
+ * Version: 0.1.5
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Ichi-nya
@@ -11,7 +11,7 @@
  * Text Domain: read-with-care-content-warnings
  */
 defined( 'ABSPATH' ) || exit;
-define( 'AVELA_VERSION', '0.1.4' );
+define( 'AVELA_VERSION', '0.1.5' );
 define( 'AVELA_DIR', plugin_dir_path( __FILE__ ) );
 foreach ( array( 'access', 'media', 'public', 'indexing', 'admin' ) as $avela_component ) {
     require_once AVELA_DIR . 'includes/class-avela-' . $avela_component . '.php';
