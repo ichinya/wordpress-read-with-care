@@ -1,10 +1,12 @@
 <?php
 if ( 'cli' !== PHP_SAPI || empty( $argv[1] ) ) {
-    exit( "Usage: php tests/regression.php /path/to/local/wordpress [--http]\n" );
+    fwrite( STDERR, "Pass the path to a local WordPress installation and optionally --http.\n" );
+    exit( 1 );
 }
 require rtrim( $argv[1], '/\\' ) . '/wp-load.php';
 if ( ! preg_match( '/(?:\.local|\.test|localhost)$/', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
-    exit( "Refusing to create fixtures outside a .local/.test/localhost site.\n" );
+    fwrite( STDERR, "Refusing to create fixtures outside a .local/.test/localhost site.\n" );
+    exit( 1 );
 }
 if ( ! class_exists( 'Avela' ) ) {
     require dirname( __DIR__ ) . '/avela.php';
@@ -17,10 +19,10 @@ $old_cookies = $_COOKIE;
 $old_user = get_current_user_id();
 $old_epoch = get_option( 'avela_policy_epoch', null );
 
-function check_avela( $condition, $message ) {
+function check_avela( $condition, $message, $details = '' ) {
     global $checks;
     if ( ! $condition ) {
-        throw new RuntimeException( $message );
+        throw new RuntimeException( $message . ( $details ? "\n" . $details : '' ) );
     }
     ++$checks;
     echo "PASS $message\n";

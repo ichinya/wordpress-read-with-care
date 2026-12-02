@@ -35,7 +35,10 @@ try {
     check_avela( 0 === get_post_thumbnail_id( $post_id ), 'Featured image is hidden' );
     check_avela( Avela_Media::hidden( $media ), 'Restricted media tracked through featured-image ownership' );
     check_avela( in_array( $media, Avela_Media::index()[ $post_id ]['ids'], true ), 'Indexer reads original metadata without public redaction' );
-    check_avela( false !== strpos( Avela_Media::robots( "User-agent: *\nDisallow: /wp-admin/\n\nUser-agent: Googlebot\nAllow: /\n", true ), 'Disallow: /wp-content/uploads/2099/01/avela-secret-fixture*' ), 'Robots rules cover image variants' );
+    $robots = Avela_Media::robots( "User-agent: *\nDisallow: /wp-admin/\n\nUser-agent: Googlebot\nAllow: /\n", true );
+    $expected_rule = 'Disallow: ' . wp_parse_url( wp_get_upload_dir()['baseurl'], PHP_URL_PATH ) . '/2099/01/avela-secret-fixture*';
+    check_avela( false !== strpos( $robots, $expected_rule ), 'Robots rules cover image variants',
+        "Expected $expected_rule on " . home_url() . "\nReceived $robots" );
     check_avela( 2 === substr_count( Avela_Media::robots( "User-agent: *\n\nUser-agent: Googlebot\n", true ), 'avela-secret-fixture*' ), 'Rules apply to specific crawler groups too' );
     check_avela( ! get_comments( array( 'post_id' => $post_id, 'status' => 'approve' ) ), 'Comment queries hide protected comments' );
     check_avela( ! comments_open( $post_id ) && 0 === (int) get_comments_number( $post_id ), 'Comment form and counts are hidden' );
