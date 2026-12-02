@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-final class Avela_Media {
+final class Read_With_Care_Media {
     private static $pending = array();
     private static $building = false;
     private static $index = null;
@@ -14,7 +14,7 @@ final class Avela_Media {
         add_action( 'before_delete_post', array( __CLASS__, 'changed' ) );
         add_action( 'deleted_post', array( __CLASS__, 'invalidate' ) );
         add_action( 'shutdown', array( __CLASS__, 'flush' ) );
-        add_action( 'avela_rebuild_media', array( __CLASS__, 'sync' ) );
+        add_action( 'read_with_care_rebuild_media', array( __CLASS__, 'sync' ) );
         add_filter( 'robots_txt', array( __CLASS__, 'robots' ), 100, 2 );
     }
 
@@ -25,16 +25,16 @@ final class Avela_Media {
         global $wpdb;
         // The authoritative list comes from warning assignments and is cached in self::$index for this request.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cross-request staleness would affect media visibility.
-        $ids = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '_avela_warning' AND m.meta_value <> '' AND m.meta_value <> '0'" ) );
+        $ids = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = '" . Read_With_Care_Storage::META_WARNING . "' AND m.meta_value <> '' AND m.meta_value <> '0'" ) );
         update_meta_cache( 'post', $ids );
         self::$index = array();
         foreach ( $ids as $id ) {
-            $entry = get_post_meta( $id, '_avela_media_index', true );
+            $entry = get_post_meta( $id, Read_With_Care_Storage::META_MEDIA_INDEX, true );
             if ( ! is_array( $entry ) || ! isset( $entry['ids'], $entry['urls'] )
                 || ! is_array( $entry['ids'] ) || ! is_array( $entry['urls'] ) ) {
                 $entry = array( 'ids' => array(), 'urls' => array(), 'refs' => array(), 'ready' => false );
             }
-            if ( get_post_meta( $id, '_avela_media_dirty', true ) || ( $entry['revision'] ?? '' ) !== (string) get_post_meta( $id, '_avela_media_revision', true ) ) {
+            if ( get_post_meta( $id, Read_With_Care_Storage::META_MEDIA_DIRTY, true ) || ( $entry['revision'] ?? '' ) !== (string) get_post_meta( $id, Read_With_Care_Storage::META_MEDIA_REVISION, true ) ) {
                 $entry['ready'] = false;
             }
             self::$index[ $id ] = $entry;
@@ -55,7 +55,7 @@ final class Avela_Media {
             return;
         }
         $type = get_post_type( $id );
-        if ( 'avela_warning' === $type ) {
+        if ( Read_With_Care_Storage::POST_TYPE === $type ) {
             self::$pending['purge'] = true;
             return;
         }
@@ -73,20 +73,20 @@ final class Avela_Media {
             }
             return;
         }
-        if ( Avela_Access::restricted( $id ) || get_post_meta( $id, '_avela_media_index', true ) ) {
+        if ( Read_With_Care_Access::restricted( $id ) || get_post_meta( $id, Read_With_Care_Storage::META_MEDIA_INDEX, true ) ) {
             self::$pending[ absint( $id ) ] = true;
             // Readers seeing an unfinished update must keep media closed until its index is ready.
-            update_post_meta( $id, '_avela_media_revision', wp_generate_uuid4() );
-            update_post_meta( $id, '_avela_media_dirty', 1 );
+            update_post_meta( $id, Read_With_Care_Storage::META_MEDIA_REVISION, wp_generate_uuid4() );
+            update_post_meta( $id, Read_With_Care_Storage::META_MEDIA_DIRTY, 1 );
             self::invalidate();
         }
     }
 
     public static function meta_changed( $meta_id, $id, $key, $value ) {
-        if ( in_array( $key, array( '_avela_media_index', '_avela_media_dirty', '_avela_media_revision', '_avela_warning' ), true ) ) {
+        if ( in_array( $key, array( Read_With_Care_Storage::META_MEDIA_INDEX, Read_With_Care_Storage::META_MEDIA_DIRTY, Read_With_Care_Storage::META_MEDIA_REVISION, Read_With_Care_Storage::META_WARNING ), true ) ) {
             self::invalidate();
         }
-        if ( in_array( $key, array( '_avela_warning', '_avela_teaser', '_avela_adult', '_thumbnail_id', '_wp_attachment_metadata', '_wp_attached_file' ), true ) ) {
+        if ( in_array( $key, array( Read_With_Care_Storage::META_WARNING, Read_With_Care_Storage::META_TEASER, Read_With_Care_Storage::META_ADULT, '_thumbnail_id', '_wp_attachment_metadata', '_wp_attached_file' ), true ) ) {
             self::changed( $id );
         }
     }
@@ -102,7 +102,7 @@ final class Avela_Media {
                 self::sync( $id );
             }
         }
-        Avela::purge();
+        Read_With_Care::purge();
     }
 
     public static function rebuild() {
@@ -142,7 +142,7 @@ final class Avela_Media {
     private static function stored_revision( $id ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Both sides of the index write must see concurrent updates.
-        return (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key='_avela_media_revision' LIMIT 1", $id ) );
+        return (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key='" . Read_With_Care_Storage::META_MEDIA_REVISION . "' LIMIT 1", $id ) );
     }
 
     public static function sync( $id ) {
@@ -152,31 +152,31 @@ final class Avela_Media {
             for ( $attempt = 0; $attempt < 3; ++$attempt ) {
                 clean_post_cache( $id );
                 $post = get_post( $id );
-                if ( ! $post || ! Avela_Access::restricted( $id ) ) {
-                    delete_post_meta( $id, '_avela_media_index' );
-                    delete_post_meta( $id, '_avela_media_dirty' );
-                    delete_post_meta( $id, '_avela_media_revision' );
-                    wp_clear_scheduled_hook( 'avela_rebuild_media', array( $id ) );
+                if ( ! $post || ! Read_With_Care_Access::restricted( $id ) ) {
+                    delete_post_meta( $id, Read_With_Care_Storage::META_MEDIA_INDEX );
+                    delete_post_meta( $id, Read_With_Care_Storage::META_MEDIA_DIRTY );
+                    delete_post_meta( $id, Read_With_Care_Storage::META_MEDIA_REVISION );
+                    wp_clear_scheduled_hook( 'read_with_care_rebuild_media', array( $id ) );
                     return;
                 }
-                update_post_meta( $id, '_avela_media_dirty', 1 );
-                $revision = (string) get_post_meta( $id, '_avela_media_revision', true );
+                update_post_meta( $id, Read_With_Care_Storage::META_MEDIA_DIRTY, 1 );
+                $revision = (string) get_post_meta( $id, Read_With_Care_Storage::META_MEDIA_REVISION, true );
                 $entry = self::collect( $post );
                 $entry['revision'] = $revision;
                 $latest = self::stored_revision( $id );
                 if ( $latest !== $revision ) {
                     continue;
                 }
-                update_post_meta( $id, '_avela_media_index', $entry );
+                update_post_meta( $id, Read_With_Care_Storage::META_MEDIA_INDEX, $entry );
                 // A later writer is still detected by index(), even if it races this final check.
                 $latest = self::stored_revision( $id );
-                if ( $latest === $revision && get_post_meta( $id, '_avela_media_index', true ) === $entry ) {
-                    delete_post_meta( $id, '_avela_media_dirty' );
+                if ( $latest === $revision && get_post_meta( $id, Read_With_Care_Storage::META_MEDIA_INDEX, true ) === $entry ) {
+                    delete_post_meta( $id, Read_With_Care_Storage::META_MEDIA_DIRTY );
                     return;
                 }
             }
-            if ( ! doing_action( 'avela_rebuild_media' ) && ! wp_next_scheduled( 'avela_rebuild_media', array( $id ) ) ) {
-                wp_schedule_single_event( time() + 5, 'avela_rebuild_media', array( $id ) );
+            if ( ! doing_action( 'read_with_care_rebuild_media' ) && ! wp_next_scheduled( 'read_with_care_rebuild_media', array( $id ) ) ) {
+                wp_schedule_single_event( time() + 5, 'read_with_care_rebuild_media', array( $id ) );
             }
         } finally {
             self::$building = $was_building;
@@ -262,7 +262,7 @@ final class Avela_Media {
             }
         }
         // CDN/optimizer adapters can enumerate transformed URLs without fetching any files.
-        $urls = apply_filters( 'avela_restricted_media_urls', array_values( array_unique( $urls ) ), $id, $ids );
+        $urls = apply_filters( 'read_with_care_restricted_media_urls', array_values( array_unique( $urls ) ), $id, $ids );
         return array( 'ids' => $ids, 'urls' => array_values( array_unique( array_filter( $urls, 'is_string' ) ) ),
             'refs' => array_map( 'intval', array_keys( $seen ) ), 'ready' => true );
     }
@@ -279,7 +279,7 @@ final class Avela_Media {
 
     public static function unresolved() {
         foreach ( self::index() as $id => $entry ) {
-            if ( empty( $entry['ready'] ) && ! Avela_Access::editing( $id ) && ! Avela_Access::allowed( $id ) ) {
+            if ( empty( $entry['ready'] ) && ! Read_With_Care_Access::editing( $id ) && ! Read_With_Care_Access::allowed( $id ) ) {
                 return true;
             }
         }
@@ -294,7 +294,7 @@ final class Avela_Media {
             }
         }
         $parent = (int) wp_get_post_parent_id( $attachment );
-        if ( $parent && Avela_Access::restricted( $parent ) ) {
+        if ( $parent && Read_With_Care_Access::restricted( $parent ) ) {
             $owners[] = $parent;
         }
         return array_unique( $owners );
@@ -305,7 +305,7 @@ final class Avela_Media {
             return true;
         }
         foreach ( self::owners( $attachment ) as $id ) {
-            if ( ! Avela_Access::editing( $id ) && ! Avela_Access::allowed( $id ) ) {
+            if ( ! Read_With_Care_Access::editing( $id ) && ! Read_With_Care_Access::allowed( $id ) ) {
                 return true;
             }
         }
@@ -315,7 +315,7 @@ final class Avela_Media {
     public static function blocked_ids() {
         $ids = array();
         foreach ( self::index() as $owner => $entry ) {
-            if ( ! Avela_Access::editing( $owner ) && ! Avela_Access::allowed( $owner ) ) {
+            if ( ! Read_With_Care_Access::editing( $owner ) && ! Read_With_Care_Access::allowed( $owner ) ) {
                 $ids = array_merge( $ids, $entry['ids'] );
             }
         }
@@ -329,7 +329,7 @@ final class Avela_Media {
         }
         $target = wp_parse_url( $url );
         foreach ( self::index() as $owner => $entry ) {
-            if ( ! $public_metadata && ( Avela_Access::editing( $owner ) || Avela_Access::allowed( $owner ) ) ) {
+            if ( ! $public_metadata && ( Read_With_Care_Access::editing( $owner ) || Read_With_Care_Access::allowed( $owner ) ) ) {
                 continue;
             }
             if ( empty( $entry['ready'] ) ) {
@@ -360,14 +360,14 @@ final class Avela_Media {
              LEFT JOIN {$wpdb->postmeta} t ON t.post_id=p.ID AND t.meta_key='_thumbnail_id' AND t.meta_value=%s
              WHERE p.ID<>%d AND p.post_status='publish' AND p.post_type IN ('post','page')
              AND (t.meta_id IS NOT NULL OR (%s <> '' AND p.post_content LIKE %s) OR p.post_content REGEXP %s)
-             AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} g WHERE g.post_id=p.ID AND g.meta_key='_avela_warning' AND g.meta_value<>'' AND g.meta_value<>'0')
+             AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} g WHERE g.post_id=p.ID AND g.meta_key='" . Read_With_Care_Storage::META_WARNING . "' AND g.meta_value<>'' AND g.meta_value<>'0')
              LIMIT 5",
             (string) $attachment, $exclude, $path, $path, $image_class
         ) ) );
     }
 
     public static function rules() {
-        if ( ! Avela::settings()['images'] ) {
+        if ( ! Read_With_Care::settings()['images'] ) {
             return array();
         }
         $hosts = array();

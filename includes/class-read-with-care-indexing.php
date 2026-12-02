@@ -1,12 +1,12 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-final class Avela_Indexing {
+final class Read_With_Care_Indexing {
     public static function allow_public_read( $allowed ) {
-        if ( $allowed || ! in_array( Avela_Access::request_method(), array( 'GET', 'HEAD' ), true ) ) {
+        if ( $allowed || ! in_array( Read_With_Care_Access::request_method(), array( 'GET', 'HEAD' ), true ) ) {
             return $allowed;
         }
-        $settings = Avela::settings();
+        $settings = Read_With_Care::settings();
         if ( $settings['public_sitemaps'] && self::is_sitemap() ) {
             return true;
         }
@@ -57,7 +57,7 @@ final class Avela_Indexing {
         } else {
             return false;
         }
-        $key = 'avela_crawler_' . md5( $domains[0] . '/' . $ip );
+        $key = 'read_with_care_crawler_' . md5( $domains[0] . '/' . $ip );
         if ( get_transient( $key ) ) {
             return true;
         }

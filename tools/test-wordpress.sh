@@ -34,6 +34,15 @@ status=0
 for suite in regression security; do
   run php "/tmp/read-with-care/tests/$suite.php" /var/www/html --http || status=1
 done
+wp language core install ru_RU
+for locale in ru_RU en_US; do
+  if [[ "$locale" == en_US ]]; then
+    wp option delete WPLANG
+  else
+    wp option update WPLANG "$locale"
+  fi
+  run php /tmp/read-with-care/tests/localization.php /var/www/html "$locale" || status=1
+done
 if (( status )); then
   "${compose[@]}" logs --tail=75 wordpress
   run sh -c "test ! -f /tmp/read-with-care/artifacts/feed.txt || grep -Ei '^(HTTP/|Content-Type:)|<title>|<item>' /tmp/read-with-care/artifacts/feed.txt | head -40"

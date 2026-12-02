@@ -22,10 +22,12 @@ def run(*args):
 
 def package(root, version, text="fixture"):
     root.mkdir(parents=True, exist_ok=True)
-    (root / deploy.MAIN).write_text("<?php\n/**\n * Version: " + version + "\n */\ndefine('AVELA_VERSION', '" + version + "');\n", encoding="utf-8")
+    (root / deploy.MAIN).write_text("<?php\n/**\n * Version: " + version + "\n */\ndefine('READ_WITH_CARE_VERSION', '" + version + "');\n", encoding="utf-8")
     (root / "readme.txt").write_text("=== Test fixture ===\nStable tag: " + version + "\n", encoding="utf-8")
     (root / "assets").mkdir(exist_ok=True)
-    (root / "assets/avela.css").write_text("/* fixture */\n", encoding="utf-8")
+    (root / "assets/read-with-care.css").write_text("/* fixture */\n", encoding="utf-8")
+    (root / "languages").mkdir(exist_ok=True)
+    (root / f"languages/{deploy.SLUG}-ru_RU.mo").write_bytes(b"fixture")
     (root / "LICENSE").write_text("GPL-2.0-or-later\n", encoding="utf-8")
     (root / "includes").mkdir(exist_ok=True)
     (root / "includes/example.php").write_text("<?php // " + text + "\n", encoding="utf-8")

@@ -1,0 +1,390 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Read With Care — Content Warnings 0.1.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
+"Last-Translator: Read With Care contributors\n"
+"Language-Team: Russian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-02T16:28:39+05:00\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
+"Language: ru_RU\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: read-with-care-content-warnings\n"
+
+#. Plugin Name of the plugin
+#: avela.php
+msgid "Read With Care — Content Warnings"
+msgstr "Read With Care — Предупреждения перед чтением"
+
+#. Description of the plugin
+#: avela.php
+msgid "Show a public teaser and an 18+ warning before readers open selected posts and pages."
+msgstr "Показывает публичный анонс и предупреждение 18+ перед открытием выбранных записей и страниц."
+
+#. Author of the plugin
+#: avela.php
+msgid "Ichi-nya"
+msgstr "Ichi-nya"
+
+#: includes/class-read-with-care-access.php:53
+#: includes/class-read-with-care-admin.php:109
+#: includes/class-read-with-care.php:13
+msgid "For adult readers"
+msgstr "Материал для совершеннолетних"
+
+#: includes/class-read-with-care-access.php:54
+msgid "This material is intended for adults. Confirm that you are at least 18 years old."
+msgstr "Материал предназначен для совершеннолетних. Подтвердите, что вам исполнилось 18 лет."
+
+#: includes/class-read-with-care-access.php:55
+#: includes/class-read-with-care-admin.php:110
+msgid "I am 18 or older — continue reading"
+msgstr "Мне исполнилось 18 лет — читать"
+
+#: includes/class-read-with-care-access.php:56
+#: includes/class-read-with-care-admin.php:111
+msgid "Return to the home page"
+msgstr "Вернуться на главную"
+
+#: includes/class-read-with-care-access.php:238
+msgid "Confirmation was not received. The material remains hidden."
+msgstr "Подтверждение не получено. Материал остаётся закрытым."
+
+#: includes/class-read-with-care-access.php:338
+msgid "This form has expired. Return to the article and refresh the page."
+msgstr "Форма устарела. Вернитесь к статье и обновите страницу."
+
+#: includes/class-read-with-care-access.php:344
+msgid "Could not reset your confirmation. Please try again."
+msgstr "Не удалось сбросить подтверждение. Повторите попытку."
+
+#: includes/class-read-with-care-access.php:352
+msgid "This confirmation method is currently unavailable. The material remains hidden."
+msgstr "Способ подтверждения сейчас недоступен. Материал остаётся закрытым."
+
+#: includes/class-read-with-care-access.php:359
+msgid "The verification service is currently unavailable. The material remains hidden."
+msgstr "Сервис подтверждения сейчас недоступен. Материал остаётся закрытым."
+
+#: includes/class-read-with-care-access.php:363
+msgid "The service did not confirm your age. The material remains hidden."
+msgstr "Сервис не вернул подтверждение. Материал остаётся закрытым."
+
+#: includes/class-read-with-care-access.php:368
+msgid "Could not save your confirmation. Allow cookies and try again."
+msgstr "Подтверждение не сохранено. Разрешите cookie и повторите попытку."
+
+#: includes/class-read-with-care-admin.php:58
+msgid "Read With Care · Content warning"
+msgstr "Read With Care · Предупреждение перед чтением"
+
+#: includes/class-read-with-care-admin.php:60
+msgid "Warning text and actions"
+msgstr "Текст и действия предупреждения"
+
+#: includes/class-read-with-care-admin.php:67
+#: includes/class-read-with-care-admin.php:260
+#: includes/class-read-with-care.php:46
+msgid "Warning"
+msgstr "Предупреждение"
+
+#: includes/class-read-with-care-admin.php:67
+msgid "No warning"
+msgstr "Без предупреждения"
+
+#: includes/class-read-with-care-admin.php:74
+msgid "Template unavailable — the standard 18+ warning applies"
+msgstr "Шаблон недоступен — действует стандартное 18+"
+
+#: includes/class-read-with-care-admin.php:76
+msgid "Public teaser"
+msgstr "Публичный анонс"
+
+#: includes/class-read-with-care-admin.php:78
+msgid "Enter plain text suitable for all readers. It replaces the full text and the automatic excerpt in public views. The article title stays visible."
+msgstr "Обычный текст, который можно показывать всем. Он заменяет основной текст и автоматическую выдержку в публичных представлениях. Заголовок статьи остаётся открытым."
+
+#: includes/class-read-with-care-admin.php:80
+msgid "The teaser is empty."
+msgstr "Анонс не заполнен."
+
+#: includes/class-read-with-care-admin.php:80
+msgid "Only the title and the warning will be visible before confirmation."
+msgstr "До подтверждения будут видны только заголовок и предупреждение."
+
+#: includes/class-read-with-care-admin.php:82
+msgid "Add an adult rating for sexually explicit content"
+msgstr "Метка adult для сексуально откровенного содержимого"
+
+#: includes/class-read-with-care-admin.php:83
+msgid "This is a separate rating for search engines. Leave it off for strong language and standard 18+ warnings."
+msgstr "Отдельная поисковая метка. Для грубой лексики и обычного предупреждения 18+ оставьте выключенной."
+
+#: includes/class-read-with-care-admin.php:85
+msgid "Before confirmation"
+msgstr "До подтверждения"
+
+#: includes/class-read-with-care-admin.php:85
+msgid "After confirmation"
+msgstr "После подтверждения"
+
+#: includes/class-read-with-care-admin.php:89
+msgid "The preview uses saved settings. Update the article first."
+msgstr "Предпросмотр использует сохранённые настройки. Сначала обновите статью."
+
+#. translators: %d: number of restricted media items.
+#: includes/class-read-with-care-admin.php:92
+#, php-format
+msgid "Restricted media items: %d. URL restrictions apply wherever a file is used, including public posts."
+msgstr "Ограниченных медиафайлов: %d. Ограничения URL действуют везде, где используется файл, включая публичные записи."
+
+#. translators: %d: media ID.
+#: includes/class-read-with-care-admin.php:96
+#, php-format
+msgid "Media item #%d belongs to multiple restricted posts. Removing one warning keeps the other restrictions in effect."
+msgstr "Медиафайл №%d используется в нескольких записях с предупреждениями. Удаление одного предупреждения сохраняет остальные ограничения."
+
+#. translators: 1: media ID, 2: public post title.
+#: includes/class-read-with-care-admin.php:100
+#, php-format
+msgid "Media item #%1$d also appears in the public post “%2$s”. The restriction affects its image. Choose a separate file for the public post."
+msgstr "Медиафайл №%1$d также используется в публичной записи «%2$s». Ограничение затронет её изображение. Выберите отдельный файл для публичной записи."
+
+#: includes/class-read-with-care-admin.php:108
+msgid "Use the title above to identify this template. Use the main editor for the explanation shown to readers. Paragraphs, emphasis and links are supported. Age rating: 18+."
+msgstr "Название сверху — внутреннее название шаблона. Основной редактор — пояснение читателю; поддерживаются абзацы, выделение и ссылки. Возрастная отметка: 18+."
+
+#: includes/class-read-with-care-admin.php:109
+msgid "Warning heading"
+msgstr "Заголовок предупреждения"
+
+#: includes/class-read-with-care-admin.php:110
+msgid "Confirmation button"
+msgstr "Кнопка подтверждения"
+
+#: includes/class-read-with-care-admin.php:111
+msgid "Exit link text"
+msgstr "Ссылка выхода"
+
+#: includes/class-read-with-care-admin.php:112
+msgid "Exit URL on this site"
+msgstr "Адрес выхода на этом сайте"
+
+#. translators: %s: warning template revision.
+#: includes/class-read-with-care-admin.php:122
+#, php-format
+msgid "Revision: %s. Saving updates the revision. If you delete the template, its posts use the default warning."
+msgstr "Редакция: %s. При сохранении редакция обновляется. Если удалить шаблон, его записи будут использовать стандартное предупреждение."
+
+#. translators: %s: warning template revision.
+#: includes/class-read-with-care-admin.php:122
+msgid "initial"
+msgstr "начальная"
+
+#: includes/class-read-with-care-admin.php:174
+msgid "Read With Care settings"
+msgstr "Настройки Read With Care"
+
+#: includes/class-read-with-care-admin.php:174
+msgid "Settings and diagnostics"
+msgstr "Настройки и диагностика"
+
+#: includes/class-read-with-care-admin.php:180
+msgid "Please submit the form."
+msgstr "Требуется отправка формы."
+
+#: includes/class-read-with-care-admin.php:183
+msgid "You do not have permission to do this."
+msgstr "Недостаточно прав."
+
+#: includes/class-read-with-care-admin.php:212
+msgid "Read With Care · Warning settings"
+msgstr "Read With Care · Настройки предупреждений"
+
+#: includes/class-read-with-care-admin.php:214
+msgid "Confirmation applies to"
+msgstr "Область подтверждения"
+
+#: includes/class-read-with-care-admin.php:215
+msgid "This article only"
+msgstr "Только эта статья"
+
+#: includes/class-read-with-care-admin.php:215
+msgid "All articles with the same warning"
+msgstr "Все статьи с тем же предупреждением"
+
+#: includes/class-read-with-care-admin.php:218
+msgid "Duration in hours"
+msgstr "Срок, часы"
+
+#: includes/class-read-with-care-admin.php:218
+msgid "Enter 0 for a session cookie that expires after at most 12 hours, or 1–720 for a fixed duration. Up to 12 recent confirmations are saved."
+msgstr "0 — cookie текущего сеанса с предельным сроком 12 часов; 1–720 — заданный срок. До 12 последних подтверждений."
+
+#: includes/class-read-with-care-admin.php:219
+msgid "Ask again after a warning changes"
+msgstr "Повторять после изменения предупреждения"
+
+#: includes/class-read-with-care-admin.php:219
+msgid "Show the “Hide this material” button"
+msgstr "Показывать кнопку «Скрыть материал»"
+
+#: includes/class-read-with-care-admin.php:219
+msgid "Exclude restricted images from search engines"
+msgstr "Исключать ограниченные изображения из поиска"
+
+#: includes/class-read-with-care-admin.php:220
+msgid "Allow access to XML sitemaps and their stylesheets through the theme login screen"
+msgstr "Открывать XML-карты сайта и их таблицы стилей без экрана входа темы"
+
+#: includes/class-read-with-care-admin.php:221
+msgid "Allow verified Yandex crawlers (including the Yandex Advertising Network and Metrica), Google and Bing through the theme login screen"
+msgstr "Пропускать подтверждённых роботов Яндекса (включая РСЯ и Метрику), Google и Bing через экран входа темы"
+
+#: includes/class-read-with-care-admin.php:224
+msgid "Saving these settings clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
+msgstr "Сохранение общих настроек сбрасывает предыдущие подтверждения. Нажатие кнопки — заявление о возрасте, способ self_declared. VK и внешние проверки пока не подключены."
+
+#: includes/class-read-with-care-admin.php:226
+msgid "Caching and search engines"
+msgstr "Кеш и поисковые роботы"
+
+#: includes/class-read-with-care-admin.php:226
+msgid "Public responses use private, no-store and DONOTCACHEPAGE. Disable or configure shared HTML caches and CDNs before going live. The plugin cannot control caches that respond before WordPress loads. Purge existing copies when enabling warnings."
+msgstr "Публичные ответы имеют private, no-store и DONOTCACHEPAGE. Общий HTML-кеш и CDN необходимо отключить или настроить до выпуска. Кеш, отвечающий до загрузки WordPress, не контролируется этим плагином. Очистите уже созданные копии при включении предупреждений."
+
+#: includes/class-read-with-care-admin.php:227
+msgid "Search engines can index the title and manual teaser. Anyone with a direct file URL can still open it. Robots rules limit crawling and do not control access."
+msgstr "Индексируются заголовок и ручной анонс. Прямые файлы по известному URL доступны. Правила robots ограничивают обход, а не доступ человека."
+
+#. translators: %d: number of posts with a warning.
+#: includes/class-read-with-care-admin.php:229
+#, php-format
+msgid "Posts with a warning: %d."
+msgstr "Записей с предупреждением: %d."
+
+#. translators: %d: number of posts with a warning.
+#: includes/class-read-with-care-admin.php:229
+msgid "Check robots.txt"
+msgstr "Проверить robots.txt"
+
+#: includes/class-read-with-care-admin.php:232
+msgid "Rebuild the media index and clear the cache"
+msgstr "Пересобрать реестр медиа и очистить кеш"
+
+#: includes/class-read-with-care-admin.php:235
+msgid "These rules are added to the virtual WordPress robots.txt file."
+msgstr "Добавляется в виртуальный robots.txt WordPress."
+
+#: includes/class-read-with-care-admin.php:235
+msgid "External host: add these rules to its robots.txt or configure X-Robots-Tag on the file server."
+msgstr "Внешний хост: перенесите эти правила в его robots.txt или настройте X-Robots-Tag на сервере файлов."
+
+#: includes/class-read-with-care-admin.php:238
+msgid "Filename prefixes cover image sizes and WebP/AVIF copies. They may also match other files with the same prefix. CDNs that rename files need a read_with_care_restricted_media_urls adapter."
+msgstr "Правила по началу имени охватывают размеры и WebP/AVIF-копии; они также могут затронуть другие файлы с тем же началом имени. CDN с другими именами требует адаптера read_with_care_restricted_media_urls."
+
+#: includes/class-read-with-care-admin.php:246
+msgid "Read With Care detected an early WordPress cache. Disable shared HTML caching and purge existing copies before using warnings. The plugin cannot change a response served before it loads."
+msgstr "Read With Care: обнаружен ранний кеш WordPress. Перед использованием предупреждений отключите общий HTML-кеш и очистите старые копии. Поздние фильтры плагина не могут исправить ответ, отданный до его загрузки."
+
+#: includes/class-read-with-care-admin.php:249
+msgid "Read With Care detected a physical robots.txt that overrides the WordPress rules. Copy the rules from the Read With Care settings into that file."
+msgstr "Read With Care: физический robots.txt перекрывает правила WordPress. Перенесите правила из настроек Read With Care в этот файл."
+
+#: includes/class-read-with-care-admin.php:253
+msgid "The Read With Care media index is unavailable. Public media listings are temporarily closed and conservative robots rules apply to uploads. Rebuild the index in the Read With Care settings and check for database or adapter errors."
+msgstr "Read With Care: реестр медиа не готов. Публичная выдача медиа временно закрыта; для uploads действуют консервативные правила robots. Пересоберите реестр в настройках Read With Care и проверьте ошибки записи БД/адаптеров."
+
+#: includes/class-read-with-care-admin.php:266
+msgid "Default warning"
+msgstr "Стандартное предупреждение"
+
+#: includes/class-read-with-care-admin.php:271
+msgid "Settings"
+msgstr "Настройки"
+
+#: includes/class-read-with-care-public.php:132
+msgid "18+ · Adults only"
+msgstr "18+ · Запрещено для детей"
+
+#: includes/class-read-with-care-public.php:137
+msgid "Confirming records your age declaration. Cookies are required to open this material."
+msgstr "Подтверждение фиксирует ваше заявление о возрасте. Для открытия нужны cookie."
+
+#: includes/class-read-with-care-public.php:145
+msgid "Read the article with a content warning"
+msgstr "Прочитать материал с предупреждением"
+
+#: includes/class-read-with-care-public.php:160
+msgid "Hide this material"
+msgstr "Скрыть материал"
+
+#: includes/class-read-with-care-public.php:293
+msgid "Confirm the warning on the article first."
+msgstr "Сначала подтвердите предупреждение в статье."
+
+#: includes/class-read-with-care-public.php:303
+msgid "This material requires confirmation."
+msgstr "Материал недоступен без подтверждения."
+
+#: includes/class-read-with-care-public.php:371
+msgid "The page could not be prepared safely. Please refresh it later."
+msgstr "Не удалось безопасно подготовить страницу. Обновите её позже."
+
+#: includes/class-read-with-care-public.php:400
+#: includes/class-read-with-care-public.php:444
+msgid "This media requires confirmation."
+msgstr "Медиа недоступно без подтверждения."
+
+#: includes/class-read-with-care-public.php:405
+#: includes/class-read-with-care-public.php:448
+msgid "These comments require confirmation."
+msgstr "Комментарии недоступны без подтверждения."
+
+#: includes/class-read-with-care.php:12
+msgid "Standard 18+"
+msgstr "Стандартное 18+"
+
+#: includes/class-read-with-care.php:14
+msgid "The following material is intended for adults. Confirm that you are at least 18 years old to continue."
+msgstr "Далее размещён материал, предназначенный для совершеннолетних. Подтвердите, что вам исполнилось 18 лет."
+
+#: includes/class-read-with-care.php:17
+msgid "Strong language"
+msgstr "Ненормативная лексика"
+
+#: includes/class-read-with-care.php:18
+msgid "This material contains strong language"
+msgstr "В тексте встречается грубая лексика"
+
+#: includes/class-read-with-care.php:19
+msgid "This material contains strong language and is intended for adult readers."
+msgstr "Материал содержит ненормативную лексику и предназначен для совершеннолетних читателей."
+
+#: includes/class-read-with-care.php:22
+msgid "Sensitive content"
+msgstr "Чувствительные материалы"
+
+#: includes/class-read-with-care.php:23
+msgid "This material may be distressing"
+msgstr "Чувствительный материал"
+
+#: includes/class-read-with-care.php:24
+msgid "The text and images may be distressing. Continue only if you are prepared to see this content and are at least 18 years old."
+msgstr "Текст и изображения могут вызвать сильные переживания. Продолжайте, только если готовы к такому содержимому и вам исполнилось 18 лет."
+
+#: includes/class-read-with-care.php:46
+msgid "Warnings"
+msgstr "Предупреждения"
+
+#: includes/class-read-with-care.php:47
+msgid "Add warning"
+msgstr "Добавить предупреждение"
+
+#: includes/class-read-with-care.php:47
+msgid "Edit warning"
+msgstr "Изменить предупреждение"

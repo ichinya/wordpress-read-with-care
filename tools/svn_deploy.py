@@ -58,10 +58,10 @@ def validate(package, tag=None):
     if package.is_symlink():
         raise ValueError("Package root must not be a symlink")
     payload = files(package)
-    required = {MAIN, "readme.txt", "assets/avela.css", "LICENSE"}
+    required = {MAIN, "readme.txt", "assets/read-with-care.css", "LICENSE", f"languages/{SLUG}-ru_RU.mo"}
     if not required.issubset(payload) or not any(p.startswith("includes/") for p in payload):
         raise ValueError("Incomplete plugin package")
-    allowed = {"includes": {".php"}, "assets": {".css"}}
+    allowed = {"includes": {".php"}, "assets": {".css"}, "languages": {".po", ".pot", ".mo"}}
     for name in payload:
         path = Path(name)
         if any(part.startswith(".") for part in path.parts):
@@ -82,9 +82,9 @@ def validate(package, tag=None):
 def plugin_version(payload):
     main = payload[MAIN].decode("utf-8-sig")
     header = re.search(r"(?m)^\s*\* Version:\s*(\S+)", main)
-    constant = re.search(r"define\(\s*['\"]AVELA_VERSION['\"]\s*,\s*['\"]([^'\"]+)", main)
+    constant = re.search(r"define\(\s*['\"]READ_WITH_CARE_VERSION['\"]\s*,\s*['\"]([^'\"]+)", main)
     if not header or not constant or header[1] != constant[1]:
-        raise ValueError("Plugin header and AVELA_VERSION must agree")
+        raise ValueError("Plugin header and READ_WITH_CARE_VERSION must agree")
     version_tuple(header[1])
     return header[1]
 

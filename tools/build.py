@@ -17,7 +17,7 @@ def main():
     package.mkdir()
     for name in (MAIN, "readme.txt", "LICENSE"):
         shutil.copy2(root / name, package / name, follow_symlinks=False)
-    for directory in ("includes", "assets"):
+    for directory in ("includes", "assets", "languages"):
         shutil.copytree(root / directory, package / directory, symlinks=True)
 
     payload = validate(package)

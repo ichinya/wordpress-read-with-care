@@ -8,18 +8,18 @@ if ( ! preg_match( '/(?:\.local|\.test|localhost)$/', (string) wp_parse_url( hom
     fwrite( STDERR, "Refusing to create fixtures outside a .local/.test/localhost site.\n" );
     exit( 1 );
 }
-if ( ! class_exists( 'Avela' ) ) {
+if ( ! class_exists( 'Read_With_Care' ) ) {
     require dirname( __DIR__ ) . '/avela.php';
-    Avela::register();
+    Read_With_Care::register();
 }
 $created = array();
 $checks = 0;
-$old_settings = get_option( 'avela_settings', null );
+$old_settings = get_option( Read_With_Care_Storage::OPTION_SETTINGS, null );
 $old_cookies = $_COOKIE;
 $old_user = get_current_user_id();
-$old_epoch = get_option( 'avela_policy_epoch', null );
+$old_epoch = get_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, null );
 
-function check_avela( $condition, $message, $details = '' ) {
+function check_read_with_care( $condition, $message, $details = '' ) {
     global $checks;
     if ( ! $condition ) {
         throw new RuntimeException( $message . ( $details ? "\n" . $details : '' ) );
@@ -28,7 +28,7 @@ function check_avela( $condition, $message, $details = '' ) {
     echo "PASS $message\n";
 }
 
-function fixture_avela( $type, $title, $content = '' ) {
+function fixture_read_with_care( $type, $title, $content = '' ) {
     global $created, $wpdb;
     $id = wp_insert_post( array( 'post_type' => $type, 'post_status' => 'draft', 'post_title' => $title,
         'post_content' => $content, 'comment_status' => 'open' ), true );
@@ -38,14 +38,14 @@ function fixture_avela( $type, $title, $content = '' ) {
     $created[] = $id;
     // Never invoke publishing transitions: active syndication plugins must not send test fixtures.
     $wpdb->update( $wpdb->posts, array( 'post_status' => 'attachment' === $type ? 'inherit' : 'publish',
-        'post_name' => 'avela-test-' . $id, 'post_date_gmt' => current_time( 'mysql', true ) ), array( 'ID' => $id ) );
+        'post_name' => 'read-with-care-test-' . $id, 'post_date_gmt' => current_time( 'mysql', true ) ), array( 'ID' => $id ) );
     clean_post_cache( $id );
     return $id;
 }
 
-function http_avela( $url, array $cookies = array(), $fields = null, array $headers = array() ) {
+function http_read_with_care( $url, array $cookies = array(), $fields = null, array $headers = array() ) {
     $ch = curl_init( $url );
-    $cookie = array_merge( array( 'liliadna_access_test' => 'avela-regression' ), $GLOBALS['avela_http_site_cookies'] ?? array(), $cookies );
+    $cookie = array_merge( array( 'liliadna_access_test' => 'read-with-care-regression' ), $GLOBALS['read_with_care_http_site_cookies'] ?? array(), $cookies );
     $pairs = array();
     foreach ( $cookie as $name => $value ) {
         $pairs[] = $name . '=' . rawurlencode( $value );
@@ -71,10 +71,10 @@ function http_avela( $url, array $cookies = array(), $fields = null, array $head
     return array( 'status' => $status, 'headers' => $header_text, 'body' => substr( $raw, $size ), 'cookies' => $cookie );
 }
 
-function reader_form_avela( $html, $id, $action ) {
+function reader_form_read_with_care( $html, $id, $action ) {
     $processor = new WP_HTML_Tag_Processor( $html );
-    $fields = array( 'action' => 'avela_' . $action, 'post_id' => $id );
-    foreach ( array( 'avela_nonce', 'avela_token' ) as $name ) {
+    $fields = array( 'action' => 'read_with_care_' . $action, 'post_id' => $id );
+    foreach ( array( 'read_with_care_nonce', 'read_with_care_token' ) as $name ) {
         while ( $processor->next_tag( 'INPUT' ) ) {
             if ( $name === $processor->get_attribute( 'name' ) ) {
                 $fields[ $name ] = $processor->get_attribute( 'value' );
@@ -88,22 +88,22 @@ function reader_form_avela( $html, $id, $action ) {
     return $fields;
 }
 
-function site_consent_avela( $url ) {
-    $before = http_avela( $url );
+function site_consent_read_with_care( $url ) {
+    $before = http_read_with_care( $url );
     if ( false !== strpos( $before['body'], 'name="liliadna_consent_token"' ) ) {
         preg_match( '/name="liliadna_consent_token" value="([^"]+)"/', $before['body'], $token );
-        $consent = http_avela( home_url( '/' ), $before['cookies'], array(
+        $consent = http_read_with_care( home_url( '/' ), $before['cookies'], array(
             'liliadna_consent_token' => html_entity_decode( $token[1] ),
             'liliadna_consent_return' => $url, 'liliadna_consent_age' => '1', 'liliadna_consent_action' => 'allow',
         ) );
-        check_avela( 303 === $consent['status'], 'Existing theme consent completed without changing settings' );
-        $GLOBALS['avela_http_site_cookies'] = array_intersect_key( $consent['cookies'], array_flip( array( 'liliadna_access', 'liliadna_consent_csrf' ) ) );
-        $before = http_avela( $url );
+        check_read_with_care( 303 === $consent['status'], 'Existing theme consent completed without changing settings' );
+        $GLOBALS['read_with_care_http_site_cookies'] = array_intersect_key( $consent['cookies'], array_flip( array( 'liliadna_access', 'liliadna_consent_csrf' ) ) );
+        $before = http_read_with_care( $url );
     }
     return $before;
 }
 
-function cleanup_avela() {
+function cleanup_read_with_care() {
     global $created, $old_settings, $old_epoch, $old_cookies, $old_user;
     foreach ( array_reverse( $created ) as $id ) {
         if ( 'attachment' === get_post_type( $id ) ) {
@@ -112,10 +112,10 @@ function cleanup_avela() {
             wp_delete_post( $id, true );
         }
     }
-    null === $old_settings ? delete_option( 'avela_settings' ) : update_option( 'avela_settings', $old_settings );
-    null === $old_epoch ? delete_option( 'avela_policy_epoch' ) : update_option( 'avela_policy_epoch', $old_epoch );
-    Avela_Media::flush();
-    delete_option( 'avela_media_index' );
+    null === $old_settings ? delete_option( Read_With_Care_Storage::OPTION_SETTINGS ) : update_option( Read_With_Care_Storage::OPTION_SETTINGS, $old_settings );
+    null === $old_epoch ? delete_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH ) : update_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, $old_epoch );
+    Read_With_Care_Media::flush();
+    delete_option( Read_With_Care_Storage::OPTION_MEDIA_INDEX );
     $_COOKIE = $old_cookies;
     wp_set_current_user( $old_user );
     wp_reset_postdata();

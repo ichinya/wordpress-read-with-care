@@ -4,7 +4,7 @@ Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Show a public teaser and an 18+ content warning on selected posts and pages. Rea
 
 Read With Care lets editors tell readers what to expect before they open an article. Choose a warning for a post or page and write a teaser that anyone can read. The title stays visible. Until the reader confirms, the server sends the teaser and warning form in place of the full article.
 
-Readers can leave using the exit button or confirm that they are 18 or older to read the article at the same address. The form works with cookies enabled and JavaScript turned off. The editor interface and built-in reader messages are in Russian. Editors can customize the warning text and button labels.
+Readers can leave using the exit button or confirm that they are 18 or older to read the article at the same address. The form works with cookies enabled and JavaScript turned off. Reader messages and starter templates follow the WordPress site language. The editor interface follows the user’s WordPress profile language. English and Russian are included. Custom warning text and teasers are shown as written.
 
 * Start with a template for adult content, strong language or sensitive material, or create your own. Each template has a heading, message, two action labels and an exit destination on your site.
 * Remember a confirmation for one article or for all articles that share a warning. Choose how long it lasts and whether readers need to confirm again when a warning changes.
@@ -22,11 +22,9 @@ Readers can leave using the exit button or confirm that they are 18 or older to 
 
 == Installation ==
 
-If you previously installed the development version named Avela, deactivate it before activating Read With Care. Your warning assignments, templates and settings carry over.
-
 1. In Plugins > Add Plugin, choose Upload Plugin, select the Read With Care ZIP file, install it and activate it.
-2. Open the Warnings menu (Предупреждения). Review the three starter templates or add your own.
-3. Edit a post or page. In the Read With Care panel, choose a warning, enter the public teaser (Публичный анонс), and save.
+2. Open the Warnings menu. Review the three starter templates or add your own.
+3. Edit a post or page. In the Read With Care panel, choose a warning, enter the public teaser, and save.
 4. Read With Care sets a first-party browser cookie on the front end, including ordinary posts without warnings. Public pages, archives and REST responses send private, no-store cache headers. Disable shared page caching at your host and CDN for these responses and purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
 
 == Frequently Asked Questions ==
@@ -37,7 +35,7 @@ Readers declare that they are at least 18 by submitting the form. The built-in m
 
 = What do the cookies store? =
 
-The first-party cookie `avela_browser` binds the form to the browser session. `avela_grants` remembers accepted warnings and `avela_age` stores the age declaration result. By default, confirmation applies to one article for the current session, for up to 12 hours. The administrator can set a duration from 1 to 720 hours.
+Three first-party cookies bind the form to the browser session, remember accepted warnings and store the age declaration result. By default, confirmation applies to one article for the current session, for up to 12 hours. The administrator can set a duration from 1 to 720 hours.
 
 = Can I protect a direct link to an uploaded file? =
 
@@ -53,6 +51,9 @@ WordPress resumes serving the articles under its usual visibility rules. Read Wi
 2. On a narrow screen, the exit button appears above the confirmation action.
 
 == Changelog ==
+
+= 0.1.6 =
+* Added English and Russian for reader messages, editor screens and starter templates. Updated Read With Care naming and preserved existing warning assignments and confirmations.
 
 = 0.1.5 =
 * Reader forms now verify a WordPress nonce and a browser-bound token. Providers receive only declared fields. Request headers and cookies are validated when read. Media filtering uses the WordPress template buffer or a scoped fallback on legacy and streaming sites.
