@@ -242,10 +242,10 @@ final class Read_With_Care_Admin {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
-        if ( ( defined( 'WP_CACHE' ) && WP_CACHE ) || file_exists( WP_CONTENT_DIR . '/advanced-cache.php' ) ) {
+        if ( defined( 'WP_CACHE' ) && WP_CACHE && is_file( WP_CONTENT_DIR . '/advanced-cache.php' ) ) {
             echo '<div class="notice notice-error"><p>' . esc_html__( 'Read With Care detected an early WordPress cache. Disable shared HTML caching and purge existing copies before using warnings. The plugin cannot change a response served before it loads.', 'read-with-care-content-warnings' ) . '</p></div>';
         }
-        if ( file_exists( ABSPATH . 'robots.txt' ) ) {
+        if ( is_file( ABSPATH . 'robots.txt' ) && ! empty( Read_With_Care_Media::rules()[ strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ] ) ) {
             echo '<div class="notice notice-warning"><p>' . esc_html__( 'Read With Care detected a physical robots.txt that overrides the WordPress rules. Copy the rules from the Read With Care settings into that file.', 'read-with-care-content-warnings' ) . '</p></div>';
         }
         foreach ( Read_With_Care_Media::index() as $entry ) {
