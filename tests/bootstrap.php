@@ -19,10 +19,10 @@ $old_cookies = $_COOKIE;
 $old_user = get_current_user_id();
 $old_epoch = get_option( 'avela_policy_epoch', null );
 
-function check_avela( $condition, $message ) {
+function check_avela( $condition, $message, $details = '' ) {
     global $checks;
     if ( ! $condition ) {
-        throw new RuntimeException( $message );
+        throw new RuntimeException( $message . ( $details ? "\n" . $details : '' ) );
     }
     ++$checks;
     echo "PASS $message\n";

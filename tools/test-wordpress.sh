@@ -27,5 +27,8 @@ PHP_CLI_SERVER_WORKERS=4 php "$cli" --path="$root" server --host=localhost --por
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 curl --fail --silent --show-error --retry 10 --retry-connrefused "$url/" -o /dev/null
-php tests/regression.php "$root" --http
-php tests/security.php "$root" --http
+status=0
+for suite in regression security; do
+  php "tests/$suite.php" "$root" --http || status=1
+done
+exit "$status"
