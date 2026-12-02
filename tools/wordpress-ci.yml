@@ -1,0 +1,29 @@
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+    healthcheck:
+      test: ["CMD", "mysql", "--host=127.0.0.1", "--user=wordpress", "--password=wordpress", "--database=wordpress", "--execute=SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  wordpress:
+    image: wordpress:7.1.5-php8.3-apache
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: database
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost/wp-admin/install.php"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
