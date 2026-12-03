@@ -54,7 +54,12 @@ final class Read_With_Care_Access {
             'body' => __( 'This material is intended for adults. Confirm that you are at least 18 years old.', 'read-with-care-content-warnings' ),
             'confirm' => __( 'I am 18 or older — continue reading', 'read-with-care-content-warnings' ),
             'exit_label' => __( 'Return to the home page', 'read-with-care-content-warnings' ),
-        ) : Read_With_Care_Compatibility::WARNING_DEFAULTS;
+        ) : array(
+            'heading' => 'For adult readers',
+            'body' => 'This material is intended for adults. Confirm that you are at least 18 years old.',
+            'confirm' => 'I am 18 or older — continue reading',
+            'exit_label' => 'Return to the home page',
+        );
         $heading = $valid ? get_post_meta( $template_id, Read_With_Care_Storage::META_HEADING, true ) : '';
         $body = $valid ? $post->post_content : $defaults['body'];
         if ( $translate && $valid ) {
@@ -153,18 +158,15 @@ final class Read_With_Care_Access {
         return is_array( $data ) ? $data : array();
     }
 
-    private static function signed_cookie_value( $name ) {
-        return filter_var( wp_unslash( $_COOKIE[ $name ] ?? '' ), FILTER_VALIDATE_REGEXP,
-            array( 'options' => array( 'regexp' => '/^[A-Za-z0-9_-]{1,3735}\.[a-f0-9]{64}$/D' ) ) );
-    }
-
     private static function signed_cookie( $purpose ) {
         $name = 'age' === $purpose ? self::AGE_COOKIE : self::COOKIE;
-        return self::decode( self::signed_cookie_value( $name ), $purpose );
+        $value = filter_var( wp_unslash( $_COOKIE[ $name ] ?? '' ), FILTER_VALIDATE_REGEXP,
+            array( 'options' => array( 'regexp' => '/^[A-Za-z0-9_-]{1,3735}\.[a-f0-9]{64}$/D' ) ) );
+        return self::decode( $value, $purpose );
     }
 
-    private static function browser_id( $name = self::CSRF ) {
-        return (string) filter_var( wp_unslash( $_COOKIE[ $name ] ?? '' ), FILTER_VALIDATE_REGEXP,
+    private static function browser_id() {
+        return (string) filter_var( wp_unslash( $_COOKIE[ self::CSRF ] ?? '' ), FILTER_VALIDATE_REGEXP,
             array( 'options' => array( 'regexp' => '/^[a-f0-9]{48}$/D' ) ) );
     }
 
@@ -209,37 +211,7 @@ final class Read_With_Care_Access {
         return $result;
     }
 
-    private static function migrate_cookies() {
-        foreach ( Read_With_Care_Compatibility::LEGACY_COOKIES as $old => $new ) {
-            if ( ! isset( $_COOKIE[ $old ] ) ) {
-                continue;
-            }
-            if ( ! isset( $_COOKIE[ $new ] ) ) {
-                $expires = 0;
-                if ( self::CSRF === $new ) {
-                    $value = self::browser_id( $old );
-                } else {
-                    $value = self::signed_cookie_value( $old );
-                    $age = self::AGE_COOKIE === $new;
-                    $records = self::decode( $value, $age ? 'age' : 'grants' );
-                    $deadlines = array_filter( array_column( $records, $age ? 'expires_at' : 'exp' ), 'is_int' );
-                    $last = $deadlines ? max( $deadlines ) : 0;
-                    if ( $last <= time() ) {
-                        $value = '';
-                    } elseif ( Read_With_Care::settings()['hours'] ) {
-                        $expires = min( $last, time() + self::lifetime() );
-                    }
-                }
-                if ( $value && ! self::cookie( $new, $value, $expires ) ) {
-                    continue;
-                }
-            }
-            self::cookie( $old, '', time() - HOUR_IN_SECONDS );
-        }
-    }
-
     public static function browser_cookie() {
-        self::migrate_cookies();
         if ( ! is_admin() && '' === self::browser_id() ) {
             self::cookie( self::CSRF, bin2hex( random_bytes( 24 ) ) );
         }
@@ -352,20 +324,19 @@ final class Read_With_Care_Access {
         return $input;
     }
 
-    public static function submit( $legacy = false ) {
-        $prefix = true === $legacy ? Read_With_Care_Compatibility::READER_PREFIX : 'read_with_care_';
+    public static function submit() {
         Read_With_Care_Public::private_headers();
         $post_id = filter_var( wp_unslash( $_POST['post_id'] ?? '' ), FILTER_VALIDATE_REGEXP,
             array( 'options' => array( 'regexp' => '/^[1-9][0-9]*$/D' ) ) );
         $requested = filter_var( wp_unslash( $_POST['action'] ?? '' ), FILTER_VALIDATE_REGEXP,
             array( 'options' => array( 'regexp' => '/^[a-z_]+$/D' ) ) );
-        $token = filter_var( wp_unslash( $_POST[ $prefix . 'token' ] ?? '' ), FILTER_VALIDATE_REGEXP,
+        $token = filter_var( wp_unslash( $_POST['read_with_care_token'] ?? '' ), FILTER_VALIDATE_REGEXP,
             array( 'options' => array( 'regexp' => '/^[0-9]{1,19}:[a-f0-9]{64}$/D' ) ) );
         $id = absint( $post_id );
-        $actions = array( $prefix . 'confirm' => 'confirm', $prefix . 'reset' => 'reset' );
+        $actions = array( 'read_with_care_confirm' => 'confirm', 'read_with_care_reset' => 'reset' );
         $action = $actions[ $requested ] ?? '';
         if ( 'POST' !== self::request_method() || ! $id || (string) $id !== $post_id || '' === $action
-            || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ $prefix . 'nonce' ] ?? '' ) ), $prefix . 'reader_' . $action . '_' . $id )
+            || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['read_with_care_nonce'] ?? '' ) ), 'read_with_care_reader_' . $action . '_' . $id )
             || ! self::request_origin_allowed() || ! self::restricted( $id ) || ! is_post_publicly_viewable( $id )
             || ! self::valid_token( $id, $action, $token ) ) {
             wp_die( __( 'This form has expired. Return to the article and refresh the page.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 403 ) );

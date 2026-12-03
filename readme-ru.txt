@@ -4,7 +4,7 @@ Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.7
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,9 @@ Read With Care помогает редактору предупредить чи
 2. На узком экране кнопка выхода и подтверждение располагаются друг под другом.
 
 == Changelog ==
+= 0.2.0 =
+Переименованы основной файл, тип предупреждений, метаданные и настройки. Расширения используют хуки Read With Care. После обновления читателям потребуется один раз заново подтвердить предупреждение.
+
 = 0.1.7 =
 Имена cookie теперь начинаются с read_with_care_. При следующем посещении плагин переносит действующие подтверждения с прежним сроком и удаляет старые cookie.
 

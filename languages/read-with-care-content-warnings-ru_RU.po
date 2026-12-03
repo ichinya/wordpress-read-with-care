@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Read With Care — Content Warnings 0.1.7\n"
+"Project-Id-Version: Read With Care — Content Warnings 0.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
 "Last-Translator: Read With Care contributors\n"
 "Language-Team: Russian\n"
@@ -15,17 +15,17 @@ msgstr ""
 "X-Domain: read-with-care-content-warnings\n"
 
 #. Plugin Name of the plugin
-#: avela.php
+#: read-with-care-content-warnings.php
 msgid "Read With Care — Content Warnings"
 msgstr "Read With Care — Предупреждения перед чтением"
 
 #. Description of the plugin
-#: avela.php
+#: read-with-care-content-warnings.php
 msgid "Show a public teaser and an 18+ warning before readers open selected posts and pages."
 msgstr "Показывает публичный анонс и предупреждение 18+ перед открытием выбранных записей и страниц."
 
 #. Author of the plugin
-#: avela.php
+#: read-with-care-content-warnings.php
 msgid "Ichi-nya"
 msgstr "Ichi-nya"
 

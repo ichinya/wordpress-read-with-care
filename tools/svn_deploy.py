@@ -13,7 +13,7 @@ import time
 import xml.etree.ElementTree as ET
 
 SLUG = "read-with-care-content-warnings"
-MAIN = "avela.php"
+MAIN = "read-with-care-content-warnings.php"
 REPOSITORY = "https://plugins.svn.wordpress.org/" + SLUG
 COMMIT_PROPERTY = "read-with-care:git-commit"
 VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\Z")

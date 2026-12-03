@@ -68,7 +68,6 @@ final class Read_With_Care {
                     update_post_meta( $id, '_read_with_care_preset', array( 'key' => $key, 'original' => $row ) );
                 }
             }
-            update_option( 'read_with_care_presets_identified', 1, false );
             update_option( Read_With_Care_Storage::OPTION_INSTALLED, 1, false );
         }
         Read_With_Care_Media::rebuild();
@@ -77,10 +76,6 @@ final class Read_With_Care {
     }
 
     public static function upgrade() {
-        if ( get_option( Read_With_Care_Storage::OPTION_INSTALLED ) && ! get_option( 'read_with_care_presets_identified' ) ) {
-            Read_With_Care_Compatibility::identify_presets();
-            update_option( 'read_with_care_presets_identified', 1, false );
-        }
         if ( 2 !== (int) get_option( Read_With_Care_Storage::OPTION_SCHEMA_VERSION, 0 ) ) {
             Read_With_Care_Media::rebuild();
             delete_option( Read_With_Care_Storage::OPTION_MEDIA_INDEX );

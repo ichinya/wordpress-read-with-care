@@ -9,7 +9,7 @@ if ( ! preg_match( '/(?:\.local|\.test|localhost)$/', (string) wp_parse_url( hom
     exit( 1 );
 }
 if ( ! class_exists( 'Read_With_Care' ) ) {
-    require dirname( __DIR__ ) . '/avela.php';
+    require dirname( __DIR__ ) . '/read-with-care-content-warnings.php';
     Read_With_Care::register();
 }
 $created = array();

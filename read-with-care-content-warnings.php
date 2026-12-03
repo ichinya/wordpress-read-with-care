@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Read With Care — Content Warnings
  * Description: Show a public teaser and an 18+ warning before readers open selected posts and pages.
- * Version: 0.1.7
+ * Version: 0.2.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Ichi-nya
@@ -12,12 +12,12 @@
  * Domain Path: /languages
  */
 defined( 'ABSPATH' ) || exit;
-define( 'READ_WITH_CARE_VERSION', '0.1.7' );
+define( 'READ_WITH_CARE_VERSION', '0.2.0' );
 define( 'READ_WITH_CARE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'READ_WITH_CARE_FILE', __FILE__ );
 require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-storage.php';
 require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care.php';
-foreach ( array( 'access', 'media', 'public', 'indexing', 'admin', 'compatibility' ) as $read_with_care_component ) {
+foreach ( array( 'access', 'media', 'public', 'indexing', 'admin' ) as $read_with_care_component ) {
     require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-' . $read_with_care_component . '.php';
 }
 unset( $read_with_care_component );
@@ -26,7 +26,6 @@ add_action( 'init', array( 'Read_With_Care', 'translations' ), 0 );
 add_action( 'init', array( 'Read_With_Care', 'register' ) );
 add_action( 'init', array( 'Read_With_Care', 'upgrade' ), 20 );
 register_activation_hook( READ_WITH_CARE_FILE, array( 'Read_With_Care', 'activate' ) );
-Read_With_Care_Compatibility::hooks();
 Read_With_Care_Access::hooks();
 Read_With_Care_Media::hooks();
 Read_With_Care_Public::hooks();

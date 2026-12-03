@@ -186,8 +186,8 @@ try {
         check_read_with_care( 403 === $bad['status'], 'Cross-browser HTTP form submission is denied' );
         $accepted = http_read_with_care( admin_url( 'admin-post.php' ), $before['cookies'], $fields );
         check_read_with_care( 303 === $accepted['status'] && isset( $accepted['cookies'][ Read_With_Care_Access::COOKIE ] ), 'No-JavaScript POST issues signed cookie and returns 303' );
-        require_once __DIR__ . '/cookie-migration.php';
-        check_cookie_migration( $url, $before, $accepted, $fields, $secret, $post_id );
+        check_read_with_care( isset( $accepted['cookies']['read_with_care_browser'], $accepted['cookies']['read_with_care_age'], $accepted['cookies']['read_with_care_grants'] ),
+            'Browser, age and warning cookies use the public Read With Care names' );
         $after = http_read_with_care( $url, $accepted['cookies'] );
         check_read_with_care( 200 === $after['status'] && false !== strpos( $after['body'], $secret ), 'Accepted browser receives complete body' );
         check_read_with_care( false !== strpos( $after['body'], $comment_secret ), 'Accepted browser receives comments' );
