@@ -1,9 +1,14 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-/** Contracts used by sites running releases through 0.1.5. */
+/** Compatibility with earlier releases. */
 final class Read_With_Care_Compatibility {
     const READER_PREFIX = 'avela_';
+    const LEGACY_COOKIES = array(
+        'avela_browser' => Read_With_Care_Storage::CSRF,
+        'avela_age' => Read_With_Care_Storage::AGE_COOKIE,
+        'avela_grants' => Read_With_Care_Storage::COOKIE,
+    );
 
     public static function hooks() {
         foreach ( array( 'admin_post_', 'admin_post_nopriv_' ) as $prefix ) {

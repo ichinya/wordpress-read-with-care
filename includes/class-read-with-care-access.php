@@ -153,15 +153,18 @@ final class Read_With_Care_Access {
         return is_array( $data ) ? $data : array();
     }
 
-    private static function signed_cookie( $purpose ) {
-        $name = 'age' === $purpose ? self::AGE_COOKIE : self::COOKIE;
-        $signed = filter_var( wp_unslash( $_COOKIE[ $name ] ?? '' ), FILTER_VALIDATE_REGEXP,
+    private static function signed_cookie_value( $name ) {
+        return filter_var( wp_unslash( $_COOKIE[ $name ] ?? '' ), FILTER_VALIDATE_REGEXP,
             array( 'options' => array( 'regexp' => '/^[A-Za-z0-9_-]{1,3735}\.[a-f0-9]{64}$/D' ) ) );
-        return self::decode( $signed, $purpose );
     }
 
-    private static function browser_id() {
-        return (string) filter_var( wp_unslash( $_COOKIE[ self::CSRF ] ?? '' ), FILTER_VALIDATE_REGEXP,
+    private static function signed_cookie( $purpose ) {
+        $name = 'age' === $purpose ? self::AGE_COOKIE : self::COOKIE;
+        return self::decode( self::signed_cookie_value( $name ), $purpose );
+    }
+
+    private static function browser_id( $name = self::CSRF ) {
+        return (string) filter_var( wp_unslash( $_COOKIE[ $name ] ?? '' ), FILTER_VALIDATE_REGEXP,
             array( 'options' => array( 'regexp' => '/^[a-f0-9]{48}$/D' ) ) );
     }
 
@@ -206,7 +209,37 @@ final class Read_With_Care_Access {
         return $result;
     }
 
+    private static function migrate_cookies() {
+        foreach ( Read_With_Care_Compatibility::LEGACY_COOKIES as $old => $new ) {
+            if ( ! isset( $_COOKIE[ $old ] ) ) {
+                continue;
+            }
+            if ( ! isset( $_COOKIE[ $new ] ) ) {
+                $expires = 0;
+                if ( self::CSRF === $new ) {
+                    $value = self::browser_id( $old );
+                } else {
+                    $value = self::signed_cookie_value( $old );
+                    $age = self::AGE_COOKIE === $new;
+                    $records = self::decode( $value, $age ? 'age' : 'grants' );
+                    $deadlines = array_filter( array_column( $records, $age ? 'expires_at' : 'exp' ), 'is_int' );
+                    $last = $deadlines ? max( $deadlines ) : 0;
+                    if ( $last <= time() ) {
+                        $value = '';
+                    } elseif ( Read_With_Care::settings()['hours'] ) {
+                        $expires = min( $last, time() + self::lifetime() );
+                    }
+                }
+                if ( $value && ! self::cookie( $new, $value, $expires ) ) {
+                    continue;
+                }
+            }
+            self::cookie( $old, '', time() - HOUR_IN_SECONDS );
+        }
+    }
+
     public static function browser_cookie() {
+        self::migrate_cookies();
         if ( ! is_admin() && '' === self::browser_id() ) {
             self::cookie( self::CSRF, bin2hex( random_bytes( 24 ) ) );
         }

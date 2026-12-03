@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Read With Care — Content Warnings
  * Description: Show a public teaser and an 18+ warning before readers open selected posts and pages.
- * Version: 0.1.6
+ * Version: 0.1.7
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Ichi-nya
@@ -12,7 +12,7 @@
  * Domain Path: /languages
  */
 defined( 'ABSPATH' ) || exit;
-define( 'READ_WITH_CARE_VERSION', '0.1.6' );
+define( 'READ_WITH_CARE_VERSION', '0.1.7' );
 define( 'READ_WITH_CARE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'READ_WITH_CARE_FILE', __FILE__ );
 require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-storage.php';

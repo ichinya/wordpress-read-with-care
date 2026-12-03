@@ -21,8 +21,8 @@ final class Read_With_Care_Storage {
     const OPTION_SCHEMA_VERSION = 'avela_schema_version';
     const OPTION_POLICY_EPOCH = 'avela_policy_epoch';
     const OPTION_MEDIA_INDEX = 'avela_media_index';
-    const COOKIE = 'avela_grants';
-    const AGE_COOKIE = 'avela_age';
-    const CSRF = 'avela_browser';
+    const COOKIE = 'read_with_care_grants';
+    const AGE_COOKIE = 'read_with_care_age';
+    const CSRF = 'read_with_care_browser';
     const SIGNING_NAMESPACE = '|avela-v2|';
 }

@@ -64,9 +64,13 @@ function http_read_with_care( $url, array $cookies = array(), $fields = null, ar
     $size = curl_getinfo( $ch, CURLINFO_HEADER_SIZE );
     $status = curl_getinfo( $ch, CURLINFO_HTTP_CODE );
     $header_text = substr( $raw, 0, $size );
-    preg_match_all( '/^Set-Cookie:\s*([^=;\s]+)=([^;]*)/mi', $header_text, $matches, PREG_SET_ORDER );
+    preg_match_all( '/^Set-Cookie:\s*([^=;\s]+)=([^;\r\n]*)([^\r\n]*)/mi', $header_text, $matches, PREG_SET_ORDER );
     foreach ( $matches as $match ) {
-        $cookie[ $match[1] ] = rawurldecode( $match[2] );
+        if ( preg_match( '/;\s*max-age=0(?:;|$)/i', $match[3] ) ) {
+            unset( $cookie[ $match[1] ] );
+        } else {
+            $cookie[ $match[1] ] = rawurldecode( $match[2] );
+        }
     }
     return array( 'status' => $status, 'headers' => $header_text, 'body' => substr( $raw, $size ), 'cookies' => $cookie );
 }

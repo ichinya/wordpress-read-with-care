@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Read With Care — Content Warnings 0.1.6\n"
+"Project-Id-Version: Read With Care — Content Warnings 0.1.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
 "Last-Translator: Read With Care contributors\n"
 "Language-Team: Russian\n"

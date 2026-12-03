@@ -4,7 +4,7 @@ Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,9 @@ WordPress resumes serving the articles under its usual visibility rules. Read Wi
 2. On a narrow screen, the exit button appears above the confirmation action.
 
 == Changelog ==
+
+= 0.1.7 =
+* Reader cookies now use the read_with_care_ prefix. The next visit migrates existing confirmations with their original deadlines and removes the old cookies.
 
 = 0.1.6 =
 * Added English and Russian for reader messages, editor screens and starter templates. Updated Read With Care naming and preserved existing warning assignments and confirmations.
