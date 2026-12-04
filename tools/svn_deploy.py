@@ -58,7 +58,10 @@ def validate(package, tag=None):
     if package.is_symlink():
         raise ValueError("Package root must not be a symlink")
     payload = files(package)
-    required = {MAIN, "readme.txt", "assets/read-with-care.css", "LICENSE", f"languages/{SLUG}-ru_RU.mo"}
+    required = {MAIN, "avela.php", "readme.txt", "LICENSE", f"languages/{SLUG}-ru_RU.mo",
+                "assets/read-with-care.css", "assets/site-pages.css", "includes/class-read-with-care-site.php",
+                "includes/site-access.php", "templates/site-banner.php", "templates/site-policy.php",
+                "blocks/withdraw/block.json", "blocks/withdraw/editor.js"}
     if not required.issubset(payload) or not any(p.startswith("includes/") for p in payload):
         raise ValueError("Incomplete plugin package")
     allowed = {"includes": {".php"}, "assets": {".css"}, "languages": {".po", ".pot", ".mo"}}

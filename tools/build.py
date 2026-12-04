@@ -15,9 +15,9 @@ def main():
     output.mkdir(exist_ok=True)
     package = Path(tempfile.mkdtemp(prefix="build-", dir=output)) / SLUG
     package.mkdir()
-    for name in (MAIN, "readme.txt", "LICENSE"):
+    for name in (MAIN, "avela.php", "readme.txt", "LICENSE"):
         shutil.copy2(root / name, package / name, follow_symlinks=False)
-    for directory in ("includes", "assets", "languages"):
+    for directory in ("includes", "assets", "languages", "blocks", "templates"):
         shutil.copytree(root / directory, package / directory, symlinks=True)
 
     payload = validate(package)

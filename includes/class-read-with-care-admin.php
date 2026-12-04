@@ -77,7 +77,7 @@ final class Read_With_Care_Admin {
         echo '<textarea class="widefat" rows="5" id="read-with-care-teaser" name="read_with_care_teaser">' . esc_textarea( Read_With_Care_Access::teaser( $post->ID ) ) . '</textarea>';
         echo '<p class="description">' . esc_html__( 'Enter plain text suitable for all readers. It replaces the full text and the automatic excerpt in public views. The article title stays visible.', 'read-with-care-content-warnings' ) . '</p>';
         if ( $selected && ! Read_With_Care_Access::teaser( $post->ID ) ) {
-            echo '<p style="color:#b32d2e"><strong>' . esc_html__( 'The teaser is empty.', 'read-with-care-content-warnings' ) . '</strong> ' . esc_html__( 'Only the title and the warning will be visible before confirmation.', 'read-with-care-content-warnings' ) . '</p>';
+            echo '<p class="notice notice-error inline"><strong>' . esc_html__( 'The teaser is empty.', 'read-with-care-content-warnings' ) . '</strong> ' . esc_html__( 'Only the title and the warning will be visible before confirmation.', 'read-with-care-content-warnings' ) . '</p>';
         }
         echo '<p><label><input type="checkbox" name="read_with_care_adult" value="1" ' . checked( get_post_meta( $post->ID, Read_With_Care_Storage::META_ADULT, true ), 1, false ) . '> ' . esc_html__( 'Add an adult rating for sexually explicit content', 'read-with-care-content-warnings' ) . '</label></p>';
         echo '<p class="description">' . esc_html__( 'This is a separate rating for search engines. Leave it off for strong language and standard 18+ warnings.', 'read-with-care-content-warnings' ) . '</p>';
@@ -93,11 +93,11 @@ final class Read_With_Care_Admin {
             foreach ( $entry['ids'] as $id ) {
                 if ( count( Read_With_Care_Media::owners( $id ) ) > 1 ) {
                     /* translators: %d: media ID. */
-                    echo '<p style="color:#996800">' . sprintf( esc_html__( 'Media item #%d belongs to multiple restricted posts. Removing one warning keeps the other restrictions in effect.', 'read-with-care-content-warnings' ), absint( $id ) ) . '</p>';
+                    echo '<p class="notice notice-warning inline">' . sprintf( esc_html__( 'Media item #%d belongs to multiple restricted posts. Removing one warning keeps the other restrictions in effect.', 'read-with-care-content-warnings' ), absint( $id ) ) . '</p>';
                 }
                 foreach ( Read_With_Care_Media::public_uses( $id, $post->ID ) as $public_id ) {
                     /* translators: 1: media ID, 2: public post title. */
-                    echo '<p style="color:#996800">' . sprintf( esc_html__( 'Media item #%1$d also appears in the public post “%2$s”. The restriction affects its image. Choose a separate file for the public post.', 'read-with-care-content-warnings' ), absint( $id ), esc_html( get_the_title( $public_id ) ) ) . '</p>';
+                    echo '<p class="notice notice-warning inline">' . sprintf( esc_html__( 'Media item #%1$d also appears in the public post “%2$s”. The restriction affects its image. Choose a separate file for the public post.', 'read-with-care-content-warnings' ), absint( $id ), esc_html( get_the_title( $public_id ) ) ) . '</p>';
                 }
             }
         }
@@ -211,6 +211,7 @@ final class Read_With_Care_Admin {
         $s = Read_With_Care::settings();
         echo '<div class="wrap"><h1>' . esc_html__( 'Read With Care · Warning settings', 'read-with-care-content-warnings' ) . '</h1><form method="post" action="options.php">';
         settings_fields( 'read_with_care' );
+        Read_With_Care_Site::fields();
         echo '<table class="form-table"><tr><th>' . esc_html__( 'Confirmation applies to', 'read-with-care-content-warnings' ) . '</th><td><select name="' . esc_attr( Read_With_Care_Storage::OPTION_SETTINGS ) . '[scope]">';
         foreach ( array( 'post' => __( 'This article only', 'read-with-care-content-warnings' ), 'warning' => __( 'All articles with the same warning', 'read-with-care-content-warnings' ) ) as $value => $label ) {
             echo '<option value="' . esc_attr( $value ) . '" ' . selected( $s['scope'], $value, false ) . '>' . esc_html( $label ) . '</option>';
@@ -223,7 +224,7 @@ final class Read_With_Care_Admin {
         }
         echo '</table><p>' . esc_html__( 'Saving these settings clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected.', 'read-with-care-content-warnings' ) . '</p>';
         submit_button();
-        echo '</form><hr><h2>' . esc_html__( 'Caching and search engines', 'read-with-care-content-warnings' ) . '</h2><p>' . esc_html__( 'Public responses use private, no-store and DONOTCACHEPAGE. Disable or configure shared HTML caches and CDNs before going live. The plugin cannot control caches that respond before WordPress loads. Purge existing copies when enabling warnings.', 'read-with-care-content-warnings' ) . '</p>';
+        echo '</form><hr><h2>' . esc_html__( 'Caching and search engines', 'read-with-care-content-warnings' ) . '</h2><p>' . esc_html__( 'The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress.', 'read-with-care-content-warnings' ) . '</p>';
         echo '<p>' . esc_html__( 'Search engines can index the title and manual teaser. Anyone with a direct file URL can still open it. Robots rules limit crawling and do not control access.', 'read-with-care-content-warnings' ) . '</p>';
         /* translators: %d: number of posts with a warning. */
         echo '<p>' . sprintf( esc_html__( 'Posts with a warning: %d.', 'read-with-care-content-warnings' ), count( Read_With_Care_Media::index() ) ) . ' <a href="' . esc_url( home_url( '/robots.txt' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Check robots.txt', 'read-with-care-content-warnings' ) . '</a></p>';
@@ -238,12 +239,33 @@ final class Read_With_Care_Admin {
         echo '<p>' . esc_html__( 'Filename prefixes cover image sizes and WebP/AVIF copies. They may also match other files with the same prefix. CDNs that rename files need a read_with_care_restricted_media_urls adapter.', 'read-with-care-content-warnings' ) . '</p></div>';
     }
 
+    public static function early_cache() {
+        if ( ! defined( 'WP_CACHE' ) || ! WP_CACHE || ! is_file( WP_CONTENT_DIR . '/advanced-cache.php' ) ) { return ''; }
+        if ( ! defined( 'BREEZE_ADVANCED_CACHE' ) || ! BREEZE_ADVANCED_CACHE || ! defined( 'BREEZE_VERSION' )
+            || version_compare( BREEZE_VERSION, '2.6.6', '<' ) || is_multisite() ) { return 'unknown'; }
+        // Breeze exits before reading its configuration on admin requests. Inspect
+        // the same generated single-site settings that its frontend drop-in loads.
+        $file = WP_CONTENT_DIR . '/breeze-config/breeze-config.php';
+        if ( ! is_readable( $file ) ) { return 'unknown'; }
+        $config = include $file;
+        $options = $config['cache_options'] ?? array();
+        if ( ! is_array( $options ) || ! array_key_exists( 'breeze-active', $options ) ) { return 'unknown'; }
+        $active = filter_var( $options['breeze-active'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+        $html = filter_var( $options['breeze-enable-html-cache'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+        if ( false === $active || false === $html ) { return ''; }
+        return true === $active && true === $html ? 'breeze' : 'unknown';
+    }
+
     public static function notices() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
-        if ( ( defined( 'WP_CACHE' ) && WP_CACHE ) || file_exists( WP_CONTENT_DIR . '/advanced-cache.php' ) ) {
-            echo '<div class="notice notice-error"><p>' . esc_html__( 'Read With Care detected an early WordPress cache. Disable shared HTML caching and purge existing copies before using warnings. The plugin cannot change a response served before it loads.', 'read-with-care-content-warnings' ) . '</p></div>';
+        $cache = self::early_cache();
+        if ( $cache ) {
+            $message = 'breeze' === $cache
+                ? __( 'Breeze has full-page HTML caching enabled. Keep Cache System on. For pages that depend on consent, turn off Cache Full Page HTML under File Optimization or configure exclusions before WordPress, then purge Breeze and Varnish.', 'read-with-care-content-warnings' )
+                : __( 'An early WordPress page cache is configured. Check that pages requiring consent reach WordPress before a shared copy can be served. Purge older copies after changing the cache rules.', 'read-with-care-content-warnings' );
+            echo '<div class="notice notice-warning"><p>Read With Care: ' . esc_html( $message ) . '</p></div>';
         }
         if ( file_exists( ABSPATH . 'robots.txt' ) ) {
             echo '<div class="notice notice-warning"><p>' . esc_html__( 'Read With Care detected a physical robots.txt that overrides the WordPress rules. Copy the rules from the Read With Care settings into that file.', 'read-with-care-content-warnings' ) . '</p></div>';

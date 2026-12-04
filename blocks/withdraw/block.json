@@ -1,0 +1,11 @@
+{
+    "apiVersion": 3,
+    "name": "read-with-care/withdraw",
+    "title": "Отозвать согласие",
+    "description": "Кнопка для посетителей, которые ранее дали согласие на использование cookie.",
+    "category": "widgets",
+    "icon": "privacy",
+    "keywords": ["Read With Care", "cookie", "согласие"],
+    "supports": { "html": false, "multiple": false },
+    "editorScript": "read-with-care-withdraw-editor"
+}

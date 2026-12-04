@@ -92,6 +92,7 @@ final class Read_With_Care {
             }
         }
         do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's public purge action.
+        do_action( 'breeze_clear_all_cache' );
         do_action( 'read_with_care_purge_cache' );
     }
 }

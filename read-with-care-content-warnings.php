@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Read With Care — Content Warnings
- * Description: Show a public teaser and an 18+ warning before readers open selected posts and pages.
- * Version: 0.2.0
+ * Description: Show a site entry notice with a data policy and independent content warnings for selected posts and pages.
+ * Version: 0.2.2
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Ichi-nya
@@ -12,7 +12,7 @@
  * Domain Path: /languages
  */
 defined( 'ABSPATH' ) || exit;
-define( 'READ_WITH_CARE_VERSION', '0.2.0' );
+define( 'READ_WITH_CARE_VERSION', '0.2.2' );
 define( 'READ_WITH_CARE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'READ_WITH_CARE_FILE', __FILE__ );
 require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-storage.php';
@@ -21,6 +21,8 @@ foreach ( array( 'access', 'media', 'public', 'indexing', 'admin' ) as $read_wit
     require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-' . $read_with_care_component . '.php';
 }
 unset( $read_with_care_component );
+require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-site.php';
+require_once READ_WITH_CARE_DIR . 'includes/site-access.php';
 
 add_action( 'init', array( 'Read_With_Care', 'translations' ), 0 );
 add_action( 'init', array( 'Read_With_Care', 'register' ) );

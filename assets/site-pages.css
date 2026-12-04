@@ -1,0 +1,3 @@
+body { margin: 0; padding-inline: 1rem; font: 1rem/1.6 system-ui, sans-serif; }
+.read-with-care-gate h1 { line-height: 1.2; overflow-wrap: anywhere; }
+.read-with-care-gate a { text-underline-offset: .15em; }

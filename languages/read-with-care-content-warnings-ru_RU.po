@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Read With Care — Content Warnings 0.2.0\n"
+"Project-Id-Version: Read With Care — Content Warnings 0.2.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
 "Last-Translator: Read With Care contributors\n"
 "Language-Team: Russian\n"
@@ -388,3 +388,12 @@ msgstr "Добавить предупреждение"
 #: includes/class-read-with-care.php:47
 msgid "Edit warning"
 msgstr "Изменить предупреждение"
+
+msgid "Breeze has full-page HTML caching enabled. Keep Cache System on. For pages that depend on consent, turn off Cache Full Page HTML under File Optimization or configure exclusions before WordPress, then purge Breeze and Varnish."
+msgstr "В Breeze включено кеширование полных HTML-страниц. «Систему кеширования» можно оставить включённой. Для страниц, зависящих от согласия, выключите «Cache Full Page HTML» в разделе оптимизации файлов или настройте исключения до загрузки WordPress. Затем очистите Breeze и Varnish."
+
+msgid "An early WordPress page cache is configured. Check that pages requiring consent reach WordPress before a shared copy can be served. Purge older copies after changing the cache rules."
+msgstr "Настроен ранний кеш страниц WordPress. Проверьте, что запросы к страницам с предупреждением доходят до проверки согласия в WordPress. После изменения правил очистите старые копии."
+
+msgid "The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress."
+msgstr "Общий баннер входа можно кешировать. WordPress проверяет согласие и заполняет форму для текущего браузера перед отправкой страницы. В кеше полных страниц и CDN настройте передачу персональных запросов в WordPress."

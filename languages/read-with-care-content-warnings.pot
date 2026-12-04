@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Read With Care — Content Warnings 0.2.0\n"
+"Project-Id-Version: Read With Care — Content Warnings 0.2.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -387,4 +387,13 @@ msgstr ""
 
 #: includes/class-read-with-care.php:47
 msgid "Edit warning"
+msgstr ""
+
+msgid "Breeze has full-page HTML caching enabled. Keep Cache System on. For pages that depend on consent, turn off Cache Full Page HTML under File Optimization or configure exclusions before WordPress, then purge Breeze and Varnish."
+msgstr ""
+
+msgid "An early WordPress page cache is configured. Check that pages requiring consent reach WordPress before a shared copy can be served. Purge older copies after changing the cache rules."
+msgstr ""
+
+msgid "The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress."
 msgstr ""

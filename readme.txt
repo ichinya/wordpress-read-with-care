@@ -4,7 +4,7 @@ Tags: content warning, age gate, sensitive content, teaser
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,23 @@ Readers can leave using the exit button or confirm that they are 18 or older to 
 
 == Frequently Asked Questions ==
 
+= Can I keep Breeze and Varnish enabled? =
+
+Yes. The site entry screen can reuse its public HTML across readers. WordPress checks consent on each request and inserts the current browser's form token and return URL before sending the response. This also works without JavaScript. The built-in template uses the WordPress transient cache. A theme can opt in for its own template and an internal cache adapter can serve the shared banner from Varnish.
+
+Keep Breeze Cache System enabled. With the standard Breeze 2.6.6 configuration, disable File Optimization > Cache Full Page HTML for a site-wide entry notice, or configure the upstream caches to pass all personalized page requests to WordPress. Purge older HTML copies in Breeze and Varnish when changing the rules. The full article, per-article warning forms and pages with a WordPress password still require the current reader's access checks.
+
+= How do I add the consent withdrawal button to my footer? =
+
+To show a button for withdrawing site-wide cookie consent, enable the site entry screen in the Read With Care settings first.
+
+* **Block theme:** Open Appearance > Editor and edit the Footer template part. In the block inserter, search for `Read With Care` and choose “Отозвать согласие” (Withdraw consent). Move or copy the block to the desired position and save the footer.
+* **Widget area:** In Appearance > Widgets, add a Shortcode block to the footer widget area. Paste `[read_with_care_withdraw]` and save.
+
+The button uses the theme’s button styles. Readers see it after they give consent in that browser. Selecting it withdraws that consent and brings back the entry screen the next time they open a page that requires it. To test it, accept the entry notice, scroll to the footer and select the button.
+
+See screenshots 3–5 for both placement options and the button on the live page.
+
 = How does the age check work? =
 
 Readers declare that they are at least 18 by submitting the form. The built-in method does not request a date of birth, identity document or user account. It does not contact an external age verification provider.
@@ -49,8 +66,16 @@ WordPress resumes serving the articles under its usual visibility rules. Read Wi
 
 1. A sensitive-content warning offers a prominent exit and a separate action to confirm and read.
 2. On a narrow screen, the exit button appears above the confirmation action.
+3. The footer template editor shows the Read With Care block when you search for “Отозвать согласие” (Withdraw consent).
+4. The Shortcode block contains `[read_with_care_withdraw]` in the footer editor.
+5. After consent, a visitor sees the withdrawal button in the Twenty Twenty-Five footer.
 
 == Changelog ==
+
+= 0.2.2 =
+* Added an optional site entry notice, editable banner and data policy, and a footer withdrawal block and shortcode. Per-article warnings are checked separately.
+* Cache the shared banner and fill in each browser’s form after checking consent. Added Breeze diagnostics and cache purging.
+* Upgrades from 0.1.7 keep the existing warning assignments and settings. Readers confirm their permissions again.
 
 = 0.2.0 =
 * Read With Care now uses its own plugin filename, warning type, metadata, settings and integration hooks. Readers with previous confirmations must confirm once more after this update.

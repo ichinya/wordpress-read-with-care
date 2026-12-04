@@ -31,6 +31,12 @@ def package(root, version, text="fixture"):
     (root / "LICENSE").write_text("GPL-2.0-or-later\n", encoding="utf-8")
     (root / "includes").mkdir(exist_ok=True)
     (root / "includes/example.php").write_text("<?php // " + text + "\n", encoding="utf-8")
+    for name in ("avela.php", "assets/site-pages.css", "includes/class-read-with-care-site.php",
+                 "includes/site-access.php", "templates/site-banner.php", "templates/site-policy.php",
+                 "blocks/withdraw/block.json", "blocks/withdraw/editor.js"):
+        file = root / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("fixture\n", encoding="utf-8")
     return root
 
 
@@ -112,7 +118,8 @@ class DeploymentTests(unittest.TestCase):
         (payload / "includes/example.php").unlink()
         (payload / "includes/replacement.php").write_text("<?php\n", encoding="utf-8")
         self.publish(payload, "main", self.third)
-        self.assertEqual("replacement.php", run(SVN, "list", self.url + "/trunk/includes"))
+        self.assertEqual({"replacement.php", "site-access.php", "class-read-with-care-site.php"},
+                         set(run(SVN, "list", self.url + "/trunk/includes").splitlines()))
         self.assertIn("example.php", run(SVN, "list", self.url + "/tags/9.8.7/includes"))
 
     def test_divergent_main_is_rejected(self):
