@@ -35,7 +35,19 @@ final class Read_With_Care {
     }
 
     public static function settings() {
-        return wp_parse_args( get_option( Read_With_Care_Storage::OPTION_SETTINGS, array() ), array(
+        $stored = (array) get_option( Read_With_Care_Storage::OPTION_SETTINGS, array() );
+        $default_list = Read_With_Care_Indexing::default_bot_list();
+        $mode = $stored['bot_list_mode'] ?? 'default';
+        if ( ! isset( $stored['bot_list_mode'] ) && isset( $stored['bot_list'] ) ) {
+            // Older versions saved the bundled list on every settings save. Recognize
+            // that snapshot even if a site skips releases and the defaults change.
+            $legacy_list = is_string( $stored['bot_list'] ) ? trim( str_replace( array( "\r\n", "\r" ), "\n", $stored['bot_list'] ) ) : '';
+            $mode = Read_With_Care_Indexing::LEGACY_BOT_LIST === $legacy_list ? 'default' : 'custom';
+        }
+        unset( $stored['legacy_grant_bot_list'] );
+        $stored['bot_list_mode'] = $mode;
+        $stored['bot_list'] = 'default' === $mode ? $default_list : ( $stored['bot_list'] ?? '' );
+        return wp_parse_args( $stored, array(
             'scope' => 'post', 'hours' => 0, 'repeat' => 1, 'reset' => 1, 'images' => 1,
             'public_sitemaps' => 1, 'search_bots' => 1,
         ) );

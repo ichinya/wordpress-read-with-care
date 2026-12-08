@@ -133,7 +133,20 @@ final class Read_With_Care_Access {
         if ( ! $current_warning && ! Read_With_Care::settings()['repeat'] ) {
             $warning = array( 'id' => $warning['id'], 'provider' => $warning['provider'] );
         }
-        return hash( 'sha256', wp_json_encode( array( $warning, Read_With_Care::settings(), get_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, '' ) ) ) );
+        $policy = Read_With_Care::settings();
+        unset( $policy['bot_list_mode'] );
+        // Existing signatures included the then-current crawler list. Preserve
+        // that input across list edits without binding grants to new crawler rules.
+        $policy['bot_list'] = self::grant_bot_list();
+        return hash( 'sha256', wp_json_encode( array( $warning, $policy, get_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, '' ) ) ) );
+    }
+
+    public static function grant_bot_list() {
+        $stored = (array) get_option( Read_With_Care_Storage::OPTION_SETTINGS, array() );
+        if ( ! isset( $stored['bot_list_mode'] ) && isset( $stored['bot_list'] ) ) {
+            return $stored['bot_list'];
+        }
+        return $stored['legacy_grant_bot_list'] ?? Read_With_Care_Indexing::LEGACY_BOT_LIST;
     }
 
     public static function sign( array $payload, $purpose = 'grants' ) {

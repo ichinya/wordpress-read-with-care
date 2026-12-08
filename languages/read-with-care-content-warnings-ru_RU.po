@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Read With Care — Content Warnings 0.2.2\n"
+"Project-Id-Version: Read With Care — Content Warnings 0.2.3-dev.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
 "Last-Translator: Read With Care contributors\n"
 "Language-Team: Russian\n"
@@ -245,8 +245,8 @@ msgid "Allow verified Yandex crawlers (including the Yandex Advertising Network 
 msgstr "Пропускать подтверждённых роботов Яндекса (включая РСЯ и Метрику), Google и Bing через экран входа темы"
 
 #: includes/class-read-with-care-admin.php:224
-msgid "Saving these settings clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
-msgstr "Сохранение общих настроек сбрасывает предыдущие подтверждения. Нажатие кнопки — заявление о возрасте, способ self_declared. VK и внешние проверки пока не подключены."
+msgid "Changing settings other than the crawler list clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
+msgstr "Изменение настроек, кроме списка роботов, сбрасывает предыдущие подтверждения. Нажатие кнопки — заявление о возрасте, способ self_declared. VK и внешние проверки пока не подключены."
 
 #: includes/class-read-with-care-admin.php:226
 msgid "Caching and search engines"
@@ -397,3 +397,81 @@ msgstr "Настроен ранний кеш страниц WordPress. Пров�
 
 msgid "The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress."
 msgstr "Общий баннер входа можно кешировать. WordPress проверяет согласие и заполняет форму для текущего браузера перед отправкой страницы. В кеше полных страниц и CDN настройте передачу персональных запросов в WordPress."
+
+msgid "Crawler access"
+msgstr "Доступ для роботов"
+
+msgid "Allow verified crawlers through the site entry screen"
+msgstr "Пропускать подтверждённых роботов через экран входа"
+
+msgid "Allowed crawlers"
+msgstr "Разрешённые роботы"
+
+msgid "Plugin defaults"
+msgstr "Список по умолчанию"
+
+msgid "Custom list"
+msgstr "Свой список"
+
+msgid "Crawler list mode"
+msgstr "Режим списка роботов"
+
+msgid "Edit list"
+msgstr "Изменить"
+
+msgid "Restore default list"
+msgstr "Вернуть список по умолчанию"
+
+msgid "Enter one crawler name or mask per line. An asterisk matches any part of a name, for example Googlebot*. For another provider, enter its mask and DNS domain, for example ExampleBot* | crawler.example.org. An empty list allows no crawlers."
+msgstr "Укажите по одному имени или маске на строку. Звёздочка заменяет любую часть имени, например Googlebot*. Для другого сервиса укажите маску и DNS-домен владельца, например ExampleBot* | crawler.example.org. Пустой список никого не пропускает."
+
+#, php-format
+msgid "Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain."
+msgstr "Проверьте правило в строке %d. Укажите имя известного робота или маску, знак | и DNS-домен владельца."
+
+msgid "Site entry"
+msgstr "Вход на сайт"
+
+msgid "Post warnings"
+msgstr "Предупреждения записей"
+
+msgid "Search crawlers"
+msgstr "Поисковые роботы"
+
+msgid "Diagnostics"
+msgstr "Диагностика"
+
+#, php-format
+msgid "Version %s"
+msgstr "Версия %s"
+
+msgid "Settings sections"
+msgstr "Разделы настроек"
+
+msgid "Show a notice before entering the site"
+msgstr "Показывать предупреждение перед входом на сайт"
+
+msgid "Banner page"
+msgstr "Страница баннера"
+
+msgid "Data policy page"
+msgstr "Страница об обработке данных"
+
+msgid "Built-in page"
+msgstr "Встроенная страница по умолчанию"
+
+msgid "Edit page text"
+msgstr "Редактировать текст"
+
+msgid "Preview page"
+msgstr "Посмотреть страницу"
+
+msgid "The banner uses the selected page’s title and text. The plugin adds the confirmation form. Readers can open the data policy before entering."
+msgstr "На баннере появятся заголовок и текст выбранной страницы. Форму подтверждения добавит плагин. Политика обработки данных доступна ещё до входа."
+
+msgid "Withdrawal button in the footer"
+msgstr "Кнопка «Отозвать согласие» в подвале"
+
+#, php-format
+msgid "Add the withdrawal block to the footer, or place %s in a Shortcode block. The button uses the theme’s styles and appears after consent."
+msgstr "Добавьте в подвал блок «Отозвать согласие» или вставьте %s в блок «Шорткод». Кнопка использует стили темы и появляется после согласия."

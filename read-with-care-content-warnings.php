@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Read With Care — Content Warnings
  * Description: Show a site entry notice with a data policy and independent content warnings for selected posts and pages.
- * Version: 0.2.2
+ * Version: 0.2.3-dev.1
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Ichi-nya
@@ -12,7 +12,7 @@
  * Domain Path: /languages
  */
 defined( 'ABSPATH' ) || exit;
-define( 'READ_WITH_CARE_VERSION', '0.2.2' );
+define( 'READ_WITH_CARE_VERSION', '0.2.3-dev.1' );
 define( 'READ_WITH_CARE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'READ_WITH_CARE_FILE', __FILE__ );
 require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-storage.php';

@@ -84,21 +84,35 @@ final class Read_With_Care_Site {
 
     public static function fields() {
         $saved = get_option( self::OPTION, array() );
-        settings_errors( self::OPTION );
-        echo '<h2>Предупреждение при входе на сайт</h2><table class="form-table"><tr><th>Общий экран</th><td><label><input type="checkbox" name="' . self::OPTION . '[enabled]" value="1" ' . checked( self::enabled(), true, false ) . '> Показывать перед входом на сайт</label></td></tr>';
-        foreach ( array( self::BANNER => 'Страница баннера', self::POLICY => 'Страница об обработке данных' ) as $kind => $label ) {
-            $name = 'rwc-site-' . $kind;
-            echo '<tr><th><label for="' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label></th><td>';
-            wp_dropdown_pages( array( 'id' => $name, 'name' => self::OPTION . '[' . $kind . ']', 'show_option_none' => 'Встроенная страница по умолчанию',
-                'option_none_value' => '0', 'selected' => absint( $saved[ $kind ] ?? 0 ), 'post_status' => 'publish' ) );
-            if ( $page = self::page( $kind ) ) {
-                echo ' <a href="' . esc_url( get_edit_post_link( $page->ID, 'raw' ) ) . '">Редактировать текст</a>';
-            }
-            echo ' <a href="' . esc_url( self::url( $kind ) ) . '">Посмотреть</a></td></tr>';
-        }
-        echo '</table><p>На баннере появятся заголовок и текст выбранной страницы. Форму подтверждения добавит плагин. Страницу об обработке данных читатель сможет открыть до входа.</p>';
-        echo '<h3>Кнопка в подвале</h3><p>Добавьте в подвал блок «Отозвать согласие» или вставьте в блок «Шорткод» <code>[read_with_care_withdraw]</code>. Кнопка использует оформление кнопок темы и видна читателю после согласия.</p>';
-        echo '<h2>Дополнительные предупреждения у записей</h2>';
+        ?>
+        <label class="rwc-check"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enabled]" value="1" <?php checked( self::enabled() ); ?>><?php esc_html_e( 'Show a notice before entering the site', 'read-with-care-content-warnings' ); ?></label>
+        <?php foreach ( array( self::BANNER => __( 'Banner page', 'read-with-care-content-warnings' ), self::POLICY => __( 'Data policy page', 'read-with-care-content-warnings' ) ) as $kind => $label ) : ?>
+            <div class="rwc-row">
+                <label for="rwc-site-<?php echo esc_attr( $kind ); ?>"><?php echo esc_html( $label ); ?></label>
+                <div>
+                    <?php
+                    wp_dropdown_pages( array( 'id' => 'rwc-site-' . $kind, 'name' => self::OPTION . '[' . $kind . ']',
+                        'show_option_none' => __( 'Built-in page', 'read-with-care-content-warnings' ), 'option_none_value' => '0',
+                        'selected' => absint( $saved[ $kind ] ?? 0 ), 'post_status' => 'publish' ) );
+                    $page = self::page( $kind );
+                    ?>
+                    <div class="rwc-page-links">
+                        <?php if ( $page && get_edit_post_link( $page->ID, 'raw' ) ) : ?>
+                            <a href="<?php echo esc_url( get_edit_post_link( $page->ID, 'raw' ) ); ?>"><?php esc_html_e( 'Edit page text', 'read-with-care-content-warnings' ); ?></a>
+                        <?php endif; ?>
+                        <a href="<?php echo esc_url( self::url( $kind ) ); ?>"><?php esc_html_e( 'Preview page', 'read-with-care-content-warnings' ); ?></a>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <p class="description"><?php esc_html_e( 'The banner uses the selected page’s title and text. The plugin adds the confirmation form. Readers can open the data policy before entering.', 'read-with-care-content-warnings' ); ?></p>
+        <details class="rwc-disclosure"><summary><?php esc_html_e( 'Withdrawal button in the footer', 'read-with-care-content-warnings' ); ?></summary>
+            <p><?php
+                /* translators: %s: withdrawal shortcode shown in a code element. */
+                printf( esc_html__( 'Add the withdrawal block to the footer, or place %s in a Shortcode block. The button uses the theme’s styles and appears after consent.', 'read-with-care-content-warnings' ), '<code>[read_with_care_withdraw]</code>' );
+            ?></p>
+        </details>
+        <?php
     }
 }
 add_action( 'admin_init', static function () {

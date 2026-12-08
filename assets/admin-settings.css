@@ -1,0 +1,62 @@
+.wrap.rwc-admin {
+    --rwc-accent: var(--wp-admin-theme-color, #2271b1);
+    --rwc-edge: #d7dce1;
+    max-width: 1140px;
+    margin: 24px 24px 36px 2px;
+    color: #1d2327;
+}
+.rwc-admin .rwc-heading { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; }
+.rwc-admin .rwc-mark { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 12px; background: var(--rwc-accent); color: #fff; font-size: 30px; }
+.rwc-heading h1 { margin: 0; padding: 0; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
+.rwc-version { display: inline-block; margin-top: 4px; color: #50575e; font-size: 13px; }
+.rwc-layout { display: grid; grid-template-columns: minmax(160px, 202px) minmax(0, 1fr); align-items: start; gap: 24px; }
+.rwc-nav { display: grid; gap: 3px; position: sticky; top: 54px; }
+.rwc-nav a { display: flex; gap: 10px; align-items: center; padding: 11px 12px; border-inline-start: 3px solid transparent; border-radius: 4px; color: #3c434a; font-size: 14px; line-height: 1.4; text-decoration: none; }
+.rwc-nav a:hover, .rwc-nav a:focus-visible { background: #fff; color: var(--rwc-accent); }
+.rwc-nav a[aria-current="location"] { color: var(--rwc-accent); border-inline-start-color: currentColor; background: #fff; font-weight: 600; }
+.rwc-nav .dashicons { width: 18px; height: 18px; font-size: 18px; }
+.rwc-main { min-width: 0; }
+.rwc-panel { box-sizing: border-box; padding: 22px 26px; margin: 0 0 16px; background: #fff; border: 1px solid var(--rwc-edge); border-radius: 10px; scroll-margin-top: 50px; }
+.rwc-panel h2 { margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px solid #e8eaed; font-size: 20px; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; }
+.rwc-panel h3 { font-size: 15px; }
+.rwc-panel p { margin: 8px 0; }
+.rwc-panel .description, .rwc-save .description { color: #50575e; font-size: 13px; font-style: normal; line-height: 1.55; }
+.rwc-row { display: grid; grid-template-columns: minmax(136px, 29%) minmax(0, 1fr); gap: 8px 18px; align-items: start; margin: 15px 0; }
+.rwc-row > label { padding-top: 5px; font-weight: 600; }
+.rwc-row select, .rwc-panel textarea { box-sizing: border-box; max-width: 100%; }
+.rwc-row select { width: 100%; }
+.rwc-row input[type="number"] { width: 6rem; }
+.rwc-page-links, .rwc-diagnostic-links, .rwc-bot-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.rwc-page-links { margin-top: 5px; }
+.rwc-check, .rwc-crawler-access { padding: 7px 0; line-height: 1.5; }
+.rwc-check { display: flex; align-items: baseline; gap: 8px; }
+.rwc-check input[type="checkbox"] { flex: none; align-self: flex-start; margin: 2px 0 0; }
+.rwc-crawler-access > input { margin-inline-end: 8px; }
+.rwc-disclosure { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e8eaed; }
+.rwc-disclosure summary { cursor: pointer; color: var(--rwc-accent); font-weight: 600; width: fit-content; }
+.rwc-disclosure summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.rwc-bot-list { margin-top: 12px; padding: 14px 16px; background: #f6f7f7; border-radius: 6px; }
+.rwc-bot-list > label { font-weight: 600; }
+.rwc-bot-tools { justify-content: space-between; margin: 6px 0 10px; }
+.rwc-bot-list textarea { vertical-align: top; width: 100%; resize: vertical; }
+.rwc-bot-list textarea:read-only { background: #fff; color: #50575e; }
+.rwc-admin #rwc-search-bots:not(:checked) ~ .rwc-bot-list, .rwc-admin .rwc-bot-list [hidden] { display: none; }
+.rwc-save { display: flex; align-items: flex-start; gap: 16px; margin: 5px 0 24px; }
+.rwc-save .description { margin: 1px 0; }
+.rwc-diagnostic-links { margin: 0 0 14px; }
+@media (max-width: 1100px) {
+    .rwc-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .rwc-nav { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+}
+@media (max-width: 782px) {
+    .wrap.rwc-admin { margin: 16px 10px 24px 0; }
+    .rwc-admin .rwc-heading { gap: 10px; margin-bottom: 12px; }
+    .rwc-admin .rwc-mark { width: 42px; height: 42px; font-size: 25px; }
+    .rwc-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rwc-nav a { padding: 8px; }
+    .rwc-panel { padding: 16px; scroll-margin-top: 58px; }
+    .rwc-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .rwc-row > label { padding: 0; }
+    .rwc-save { flex-direction: column; gap: 8px; }
+    .rwc-panel .button { white-space: normal; }
+}

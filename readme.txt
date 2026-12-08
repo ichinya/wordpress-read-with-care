@@ -29,6 +29,14 @@ Readers can leave using the exit button or confirm that they are 18 or older to 
 
 == Frequently Asked Questions ==
 
+= How do I subscribe when the site entry notice is enabled? =
+
+After accepting the entry notice, copy the site's RSS or Atom link into your feed reader. The address contains a private token for that browser's consent and works without cookies. It expires with that consent. Withdrawing consent stops future downloads through that address, including in an external reader. Accept again to obtain a new address. Verified crawlers enabled in the settings use the ordinary feed URL. Passwords and individual post warnings still apply to feed entries.
+
+= How do I choose which crawlers can pass the entry screen? =
+
+In the warning settings, select “Allow verified crawlers through the site entry screen”. The default list ships with the plugin and follows its updates. Select “Edit list” to keep your own rules, one name or mask per line. Select “Restore default list” to use the bundled rules again. Save changes to apply either choice. For example, `Googlebot*` matches Googlebot and its variants. To add another operator, enter a rule such as `ExampleBot* | crawler.example.org`. The plugin verifies the request IP with reverse and forward DNS. An empty list grants no crawler access. Turning the checkbox off and back on preserves your list. Individual content warnings and WordPress passwords still apply.
+
 = Can I keep Breeze and Varnish enabled? =
 
 Yes. The site entry screen can reuse its public HTML across readers. WordPress checks consent on each request and inserts the current browser's form token and return URL before sending the response. This also works without JavaScript. The built-in template uses the WordPress transient cache. A theme can opt in for its own template and an internal cache adapter can serve the shared banner from Varnish.

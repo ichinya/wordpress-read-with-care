@@ -31,7 +31,7 @@ wp plugin is-active read-with-care-content-warnings
 wp rewrite structure '/%postname%/' --hard
 
 status=0
-for suite in regression security; do
+for suite in regression security crawlers feeds; do
   run php "/tmp/read-with-care/tests/$suite.php" /var/www/html --http || status=1
 done
 wp language core install ru_RU

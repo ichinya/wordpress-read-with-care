@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Read With Care — Content Warnings 0.2.2\n"
+"Project-Id-Version: Read With Care — Content Warnings 0.2.3-dev.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/read-with-care-content-warnings\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -245,7 +245,7 @@ msgid "Allow verified Yandex crawlers (including the Yandex Advertising Network 
 msgstr ""
 
 #: includes/class-read-with-care-admin.php:224
-msgid "Saving these settings clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
+msgid "Changing settings other than the crawler list clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
 msgstr ""
 
 #: includes/class-read-with-care-admin.php:226
@@ -396,4 +396,82 @@ msgid "An early WordPress page cache is configured. Check that pages requiring c
 msgstr ""
 
 msgid "The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress."
+msgstr ""
+
+msgid "Crawler access"
+msgstr ""
+
+msgid "Allow verified crawlers through the site entry screen"
+msgstr ""
+
+msgid "Allowed crawlers"
+msgstr ""
+
+msgid "Plugin defaults"
+msgstr ""
+
+msgid "Custom list"
+msgstr ""
+
+msgid "Crawler list mode"
+msgstr ""
+
+msgid "Edit list"
+msgstr ""
+
+msgid "Restore default list"
+msgstr ""
+
+msgid "Enter one crawler name or mask per line. An asterisk matches any part of a name, for example Googlebot*. For another provider, enter its mask and DNS domain, for example ExampleBot* | crawler.example.org. An empty list allows no crawlers."
+msgstr ""
+
+#, php-format
+msgid "Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain."
+msgstr ""
+
+msgid "Site entry"
+msgstr ""
+
+msgid "Post warnings"
+msgstr ""
+
+msgid "Search crawlers"
+msgstr ""
+
+msgid "Diagnostics"
+msgstr ""
+
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+msgid "Settings sections"
+msgstr ""
+
+msgid "Show a notice before entering the site"
+msgstr ""
+
+msgid "Banner page"
+msgstr ""
+
+msgid "Data policy page"
+msgstr ""
+
+msgid "Built-in page"
+msgstr ""
+
+msgid "Edit page text"
+msgstr ""
+
+msgid "Preview page"
+msgstr ""
+
+msgid "The banner uses the selected page’s title and text. The plugin adds the confirmation form. Readers can open the data policy before entering."
+msgstr ""
+
+msgid "Withdrawal button in the footer"
+msgstr ""
+
+#, php-format
+msgid "Add the withdrawal block to the footer, or place %s in a Shortcode block. The button uses the theme’s styles and appears after consent."
 msgstr ""

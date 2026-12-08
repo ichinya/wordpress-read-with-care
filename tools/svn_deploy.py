@@ -61,16 +61,17 @@ def validate(package, tag=None):
     required = {MAIN, "avela.php", "readme.txt", "LICENSE", f"languages/{SLUG}-ru_RU.mo",
                 "assets/read-with-care.css", "assets/site-pages.css", "includes/class-read-with-care-site.php",
                 "includes/site-access.php", "templates/site-banner.php", "templates/site-policy.php",
-                "blocks/withdraw/block.json", "blocks/withdraw/editor.js"}
+                  "blocks/withdraw/block.json", "blocks/withdraw/editor.js"}
     if not required.issubset(payload) or not any(p.startswith("includes/") for p in payload):
         raise ValueError("Incomplete plugin package")
     allowed = {"includes": {".php"}, "assets": {".css"}, "languages": {".po", ".pot", ".mo"}}
+    allowed_files = required | {"assets/crawler-settings.js", "assets/settings-navigation.js"}
     for name in payload:
         path = Path(name)
         if any(part.startswith(".") for part in path.parts):
             raise ValueError("Hidden files are not permitted: " + name)
-        if name not in required and (len(path.parts) < 2 or path.parts[0] not in allowed
-                                     or path.suffix not in allowed[path.parts[0]]):
+        if name not in allowed_files and (len(path.parts) < 2 or path.parts[0] not in allowed
+                                          or path.suffix not in allowed[path.parts[0]]):
             raise ValueError("File outside release allowlist: " + name)
     version = plugin_version(payload)
     stable = STABLE.search(payload["readme.txt"].decode("utf-8-sig"))
@@ -88,7 +89,8 @@ def plugin_version(payload):
     constant = re.search(r"define\(\s*['\"]READ_WITH_CARE_VERSION['\"]\s*,\s*['\"]([^'\"]+)", main)
     if not header or not constant or header[1] != constant[1]:
         raise ValueError("Plugin header and READ_WITH_CARE_VERSION must agree")
-    version_tuple(header[1])
+    # Main can package a development build; stable tags still require X.Y.Z.
+    version_tuple(re.sub(r"-dev\.(?:0|[1-9]\d*)\Z", "", header[1]))
     return header[1]
 
 

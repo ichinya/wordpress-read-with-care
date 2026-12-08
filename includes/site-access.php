@@ -1,6 +1,7 @@
 <?php
 /** Mandatory, signed browser permission. No article markup is sent before consent. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+require_once __DIR__ . '/class-read-with-care-feeds.php';
 
 // HTML must never be shared between visitors with and without permission.
 // Cache drop-ins run before themes: purge/disable their existing HTML cache too.
@@ -158,6 +159,10 @@ function rwc_site_post() {
     $return = rwc_site_return_url( isset( $_POST['liliadna_consent_return'] ) ? wp_unslash( $_POST['liliadna_consent_return'] ) : '' );
     rwc_site_no_cache();
     if ( 'withdraw' === $action ) {
+        $record = rwc_site_record();
+        if ( $record && ! Read_With_Care_Feeds::revoke( $record ) ) {
+            rwc_site_render( 'Не удалось сохранить отзыв разрешения. Повторите попытку.', 503 );
+        }
         rwc_site_cookie( 'liliadna_access', '', time() - YEAR_IN_SECONDS );
         unset( $_COOKIE['liliadna_access'] );
         // Remove the old unsigned preferences cookie as well.
@@ -169,8 +174,10 @@ function rwc_site_post() {
         rwc_site_render( 'Для входа подтвердите, что вам исполнилось 18 лет.', 403 );
     }
     $now = time();
-    $record = array( 'version' => rwc_site_revision(), 'analytics' => true, 'ads' => true,
+    $record = rwc_site_record() ?: array( 'version' => rwc_site_revision(), 'analytics' => true, 'ads' => true,
+        'feed_id' => bin2hex( random_bytes( 16 ) ),
         'ageConfirmed' => ( $_POST['liliadna_consent_age'] ?? '' ) === '1', 'issued' => $now, 'expires' => $now + 180 * DAY_IN_SECONDS );
+    $record = Read_With_Care_Feeds::with_identity( $record );
     rwc_site_cookie( 'liliadna_access', rwc_site_pack( $record ), $record['expires'] );
     wp_safe_redirect( add_query_arg( 'liliadna_cookie_check', '1', $return ), 303 );
     exit;
@@ -180,6 +187,17 @@ add_action( 'init', 'rwc_site_post', -100 );
 function rwc_site_gate() {
     if ( ! Read_With_Care_Site::enabled() || is_admin() || is_robots() || is_favicon() || wp_doing_ajax() ) { return; }
     rwc_site_no_cache();
+    if ( isset( $_GET[ Read_With_Care_Feeds::PARAM ] ) ) {
+        header( 'Referrer-Policy: no-referrer' );
+        header( 'X-Robots-Tag: noindex, nofollow' );
+        if ( is_feed() && ! is_trackback() && ! is_preview() && ! is_embed()
+            && in_array( Read_With_Care_Access::request_method(), array( 'GET', 'HEAD' ), true )
+            && Read_With_Care_Feeds::valid( wp_unslash( $_GET[ Read_With_Care_Feeds::PARAM ] ) ) ) { return; }
+        status_header( 403 );
+        header( 'Content-Type: text/plain; charset=UTF-8' );
+        echo 'Ссылка на ленту недействительна. Откройте сайт и скопируйте свою ссылку RSS.';
+        exit;
+    }
     if ( Read_With_Care_Site::is_view( 'policy' ) ) {
         // Render the public text by itself: no sidebar, counters, related posts or third-party embeds.
         rwc_site_csrf_secret();
@@ -191,12 +209,22 @@ function rwc_site_gate() {
     if ( Read_With_Care_Site::is_view( 'banner' ) ) { rwc_site_render(); }
     // Crawler exceptions skip only this entry screen. Per-post warnings and passwords still apply.
     if ( apply_filters( 'liliadna_fox_public_read_request', false ) ) { return; }
-    rwc_site_csrf_secret();
-    if ( rwc_site_record() ) {
+    $record = rwc_site_record();
+    if ( $record ) {
+        rwc_site_csrf_secret();
+        if ( ! isset( $record['feed_id'] ) ) {
+            $record = Read_With_Care_Feeds::with_identity( $record );
+            rwc_site_cookie( 'liliadna_access', rwc_site_pack( $record ), $record['expires'] );
+        }
         if ( isset( $_GET['liliadna_cookie_check'] ) ) {
             wp_safe_redirect( remove_query_arg( 'liliadna_cookie_check', rwc_site_current_url() ), 303 ); exit;
         }
-        return;
+        if ( ! is_feed() ) {
+            Read_With_Care_Feeds::personalize_links( $record );
+            return;
+        }
+        if ( in_array( Read_With_Care_Access::request_method(), array( 'GET', 'HEAD' ), true )
+            && Read_With_Care_Feeds::valid( Read_With_Care_Feeds::token( $record ) ) ) { return; }
     }
     if ( is_feed() || is_trackback() ) {
         status_header( 403 ); header( 'Content-Type: text/plain; charset=UTF-8' );
@@ -268,5 +296,10 @@ add_action( 'init', static function () {
 } );
 
 add_action( 'wp_footer', static function () {
-    if ( ! current_theme_supports( 'read-with-care-withdraw' ) ) { rwc_site_footer_form(); }
+    if ( ! current_theme_supports( 'read-with-care-withdraw' ) ) {
+        if ( rwc_site_record() ) {
+            echo '<p><a rel="alternate" type="application/rss+xml" href="' . esc_url( get_feed_link( 'rss2' ) ) . '">RSS</a></p>';
+        }
+        rwc_site_footer_form();
+    }
 } );

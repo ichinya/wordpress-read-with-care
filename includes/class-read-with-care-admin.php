@@ -171,7 +171,20 @@ final class Read_With_Care_Admin {
     }
 
     public static function menu() {
-        add_submenu_page( 'edit.php?post_type=' . Read_With_Care_Storage::POST_TYPE, __( 'Read With Care settings', 'read-with-care-content-warnings' ), __( 'Settings and diagnostics', 'read-with-care-content-warnings' ), 'manage_options', 'read-with-care', array( __CLASS__, 'page' ) );
+        $screen = add_submenu_page( 'edit.php?post_type=' . Read_With_Care_Storage::POST_TYPE, __( 'Read With Care settings', 'read-with-care-content-warnings' ), __( 'Settings and diagnostics', 'read-with-care-content-warnings' ), 'manage_options', 'read-with-care', array( __CLASS__, 'page' ) );
+        add_action( 'load-' . $screen, static function () {
+            // Language packs can lag behind new settings. Keep their translations
+            // first and fill missing strings from the bundled catalog.
+            $locale = determine_locale();
+            $catalog = READ_WITH_CARE_DIR . 'languages/read-with-care-content-warnings-' . sanitize_locale_name( $locale ) . '.mo';
+            if ( is_readable( $catalog ) ) {
+                get_translations_for_domain( 'read-with-care-content-warnings' );
+                load_textdomain( 'read-with-care-content-warnings', $catalog, $locale );
+            }
+            wp_enqueue_style( 'read-with-care-settings', plugins_url( 'assets/admin-settings.css', READ_WITH_CARE_FILE ), array(), READ_WITH_CARE_VERSION );
+            wp_enqueue_script( 'read-with-care-settings-nav', plugins_url( 'assets/settings-navigation.js', READ_WITH_CARE_FILE ), array(), READ_WITH_CARE_VERSION, true );
+            wp_enqueue_script( 'read-with-care-crawler-settings', plugins_url( 'assets/crawler-settings.js', READ_WITH_CARE_FILE ), array(), READ_WITH_CARE_VERSION, true );
+        } );
     }
 
     public static function rebuild() {
@@ -195,13 +208,46 @@ final class Read_With_Care_Admin {
 
     public static function sanitize_settings( $input ) {
         $input = is_array( $input ) ? $input : array();
-        update_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, wp_generate_uuid4(), false );
-        Read_With_Care::purge();
-        return array( 'scope' => 'warning' === ( $input['scope'] ?? '' ) ? 'warning' : 'post',
+        $saved = Read_With_Care::settings();
+        $mode = $input['bot_list_mode'] ?? ( isset( $input['bot_list'] ) ? 'custom' : $saved['bot_list_mode'] );
+        if ( ! in_array( $mode, array( 'default', 'custom' ), true ) ) {
+            return get_option( Read_With_Care_Storage::OPTION_SETTINGS, $saved );
+        }
+        $list = $input['bot_list'] ?? $saved['bot_list'];
+        if ( 'custom' === $mode ) {
+            $rules = Read_With_Care_Indexing::parse_bot_list( $list );
+            if ( is_wp_error( $rules ) ) {
+                if ( ! empty( $input['search_bots'] ) ) {
+                    add_settings_error( Read_With_Care_Storage::OPTION_SETTINGS, $rules->get_error_code(), $rules->get_error_message() );
+                    return get_option( Read_With_Care_Storage::OPTION_SETTINGS, $saved );
+                }
+                $mode = $saved['bot_list_mode'];
+                $list = $saved['bot_list'];
+            }
+            $list = trim( str_replace( array( "\r\n", "\r" ), "\n", $list ) );
+            if ( 'default' === $saved['bot_list_mode'] && $list === Read_With_Care_Indexing::default_bot_list() ) {
+                $mode = 'default';
+            }
+        }
+        $settings = array( 'scope' => 'warning' === ( $input['scope'] ?? '' ) ? 'warning' : 'post',
             'hours' => min( 720, absint( $input['hours'] ?? 0 ) ), 'repeat' => empty( $input['repeat'] ) ? 0 : 1,
             'reset' => empty( $input['reset'] ) ? 0 : 1, 'images' => empty( $input['images'] ) ? 0 : 1,
             'public_sitemaps' => empty( $input['public_sitemaps'] ) ? 0 : 1,
             'search_bots' => empty( $input['search_bots'] ) ? 0 : 1 );
+        if ( array_diff_assoc( $settings, $saved ) ) {
+            update_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, wp_generate_uuid4(), false );
+        } else {
+            $legacy_list = Read_With_Care_Access::grant_bot_list();
+            if ( Read_With_Care_Indexing::LEGACY_BOT_LIST !== $legacy_list ) {
+                $settings['legacy_grant_bot_list'] = $legacy_list;
+            }
+        }
+        $settings['bot_list_mode'] = 'custom' === $mode ? 'custom' : 'default';
+        if ( 'custom' === $mode ) {
+            $settings['bot_list'] = $list;
+        }
+        Read_With_Care::purge();
+        return $settings;
     }
 
     public static function page() {
@@ -209,34 +255,7 @@ final class Read_With_Care_Admin {
             return;
         }
         $s = Read_With_Care::settings();
-        echo '<div class="wrap"><h1>' . esc_html__( 'Read With Care · Warning settings', 'read-with-care-content-warnings' ) . '</h1><form method="post" action="options.php">';
-        settings_fields( 'read_with_care' );
-        Read_With_Care_Site::fields();
-        echo '<table class="form-table"><tr><th>' . esc_html__( 'Confirmation applies to', 'read-with-care-content-warnings' ) . '</th><td><select name="' . esc_attr( Read_With_Care_Storage::OPTION_SETTINGS ) . '[scope]">';
-        foreach ( array( 'post' => __( 'This article only', 'read-with-care-content-warnings' ), 'warning' => __( 'All articles with the same warning', 'read-with-care-content-warnings' ) ) as $value => $label ) {
-            echo '<option value="' . esc_attr( $value ) . '" ' . selected( $s['scope'], $value, false ) . '>' . esc_html( $label ) . '</option>';
-        }
-        echo '</select></td></tr><tr><th>' . esc_html__( 'Duration in hours', 'read-with-care-content-warnings' ) . '</th><td><input type="number" min="0" max="720" name="' . esc_attr( Read_With_Care_Storage::OPTION_SETTINGS ) . '[hours]" value="' . absint( $s['hours'] ) . '"><p class="description">' . esc_html__( 'Enter 0 for a session cookie that expires after at most 12 hours, or 1–720 for a fixed duration. Up to 12 recent confirmations are saved.', 'read-with-care-content-warnings' ) . '</p></td></tr>';
-        foreach ( array( 'repeat' => __( 'Ask again after a warning changes', 'read-with-care-content-warnings' ), 'reset' => __( 'Show the “Hide this material” button', 'read-with-care-content-warnings' ), 'images' => __( 'Exclude restricted images from search engines', 'read-with-care-content-warnings' ),
-            'public_sitemaps' => __( 'Allow access to XML sitemaps and their stylesheets through the theme login screen', 'read-with-care-content-warnings' ),
-            'search_bots' => __( 'Allow verified Yandex crawlers (including the Yandex Advertising Network and Metrica), Google and Bing through the theme login screen', 'read-with-care-content-warnings' ) ) as $key => $label ) {
-            echo '<tr><th>' . esc_html( $label ) . '</th><td><input type="checkbox" name="' . esc_attr( Read_With_Care_Storage::OPTION_SETTINGS ) . '[' . esc_attr( $key ) . ']" value="1" ' . checked( $s[ $key ], 1, false ) . '></td></tr>';
-        }
-        echo '</table><p>' . esc_html__( 'Saving these settings clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected.', 'read-with-care-content-warnings' ) . '</p>';
-        submit_button();
-        echo '</form><hr><h2>' . esc_html__( 'Caching and search engines', 'read-with-care-content-warnings' ) . '</h2><p>' . esc_html__( 'The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress.', 'read-with-care-content-warnings' ) . '</p>';
-        echo '<p>' . esc_html__( 'Search engines can index the title and manual teaser. Anyone with a direct file URL can still open it. Robots rules limit crawling and do not control access.', 'read-with-care-content-warnings' ) . '</p>';
-        /* translators: %d: number of posts with a warning. */
-        echo '<p>' . sprintf( esc_html__( 'Posts with a warning: %d.', 'read-with-care-content-warnings' ), count( Read_With_Care_Media::index() ) ) . ' <a href="' . esc_url( home_url( '/robots.txt' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Check robots.txt', 'read-with-care-content-warnings' ) . '</a></p>';
-        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="read_with_care_rebuild">';
-        wp_nonce_field( 'read_with_care_rebuild' );
-        submit_button( __( 'Rebuild the media index and clear the cache', 'read-with-care-content-warnings' ), 'secondary', 'submit', false );
-        echo '</form>';
-        foreach ( Read_With_Care_Media::rules() as $host => $rules ) {
-            echo '<h3>' . esc_html( $host ) . '</h3><p>' . ( strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) === $host ? esc_html__( 'These rules are added to the virtual WordPress robots.txt file.', 'read-with-care-content-warnings' ) : esc_html__( 'External host: add these rules to its robots.txt or configure X-Robots-Tag on the file server.', 'read-with-care-content-warnings' ) ) . '</p>';
-            echo '<textarea class="large-text code" rows="6" readonly>' . esc_textarea( "User-agent: *\n" . implode( "\n", $rules ) ) . '</textarea>';
-        }
-        echo '<p>' . esc_html__( 'Filename prefixes cover image sizes and WebP/AVIF copies. They may also match other files with the same prefix. CDNs that rename files need a read_with_care_restricted_media_urls adapter.', 'read-with-care-content-warnings' ) . '</p></div>';
+        require READ_WITH_CARE_DIR . 'includes/admin-settings.php';
     }
 
     public static function early_cache() {

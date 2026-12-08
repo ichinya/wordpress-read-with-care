@@ -2,6 +2,56 @@
 defined( 'ABSPATH' ) || exit;
 
 final class Read_With_Care_Indexing {
+    // Frozen for recognizing saved 0.2.2 defaults and existing reader confirmations.
+    public const LEGACY_BOT_LIST = "Googlebot*\nGoogle-InspectionTool\nYandexBot\nYandexImages\nYandexVideo\nYandexMobileBot\nYandexAccessibilityBot\nYandexRenderResourcesBot\nYandexWebmaster\nYandexPagechecker\nYandexDirect\nYandexDirectDyn\nYandexPartner\nYandexMetrika\nYaDirectFetcher\nbingbot";
+    private const PROVIDERS = array(
+        'google' => array( 'domains' => array( 'googlebot.com' ), 'bots' => array( 'Googlebot*', 'Google-InspectionTool' ) ),
+        'yandex' => array( 'domains' => array( 'yandex.ru', 'yandex.net', 'yandex.com' ), 'bots' => array(
+            'YandexBot', 'YandexImages', 'YandexVideo', 'YandexMobileBot', 'YandexAccessibilityBot',
+            'YandexRenderResourcesBot', 'YandexWebmaster', 'YandexPagechecker', 'YandexDirect',
+            'YandexDirectDyn', 'YandexPartner', 'YandexMetrika', 'YaDirectFetcher' ) ),
+        'bing' => array( 'domains' => array( 'search.msn.com' ), 'bots' => array( 'bingbot' ) ),
+    );
+
+    public static function default_bot_list() {
+        return implode( "\n", array_merge( ...array_column( self::PROVIDERS, 'bots' ) ) );
+    }
+
+    // Built-in names need no DNS suffix in the editor. Other rules must supply
+    // the crawler operator's domain; a User-Agent alone does not grant access.
+    public static function parse_bot_list( $text ) {
+        $rules = array();
+        $lines = is_string( $text ) ? preg_split( '/\r\n|\n|\r/', $text ) : array( '|' );
+        foreach ( $lines as $number => $line ) {
+            if ( '' === trim( $line ) ) { continue; }
+            $parts = array_map( 'trim', explode( '|', $line, 2 ) );
+            $mask = strtolower( $parts[0] );
+            $domains = array();
+            if ( isset( $parts[1] ) ) {
+                $domains = array_map( 'trim', explode( ',', strtolower( $parts[1] ) ) );
+            } else {
+                foreach ( self::PROVIDERS as $prefix => $provider ) {
+                    if ( 0 === strpos( $mask, $prefix ) || in_array( $mask, array_map( 'strtolower', $provider['bots'] ), true ) ) {
+                        $domains = $provider['domains'];
+                        break;
+                    }
+                }
+            }
+            $valid = (bool) preg_match( '/\A[a-z0-9.*_-]{1,128}\z/', $mask ) && preg_match( '/[a-z0-9]/', $mask ) && $domains;
+            foreach ( $domains as $domain ) {
+                if ( ! filter_var( $domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) || ! preg_match( '/\.[a-z][a-z0-9-]*\z/', $domain ) ) {
+                    $valid = false;
+                }
+            }
+            if ( ! $valid ) {
+                /* translators: %d is the line number in the crawler list. */
+                return new WP_Error( 'read_with_care_bot_rule', sprintf( __( 'Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain.', 'read-with-care-content-warnings' ), $number + 1 ) );
+            }
+            $rules[ $mask ] = array_unique( array_merge( $rules[ $mask ] ?? array(), $domains ) );
+        }
+        return $rules;
+    }
+
     public static function allow_public_read( $allowed ) {
         if ( $allowed || ! in_array( Read_With_Care_Access::request_method(), array( 'GET', 'HEAD' ), true ) ) {
             return $allowed;
@@ -10,7 +60,7 @@ final class Read_With_Care_Indexing {
         if ( $settings['public_sitemaps'] && self::is_sitemap() ) {
             return true;
         }
-        return $settings['search_bots'] && ! is_preview() && ! is_trackback() && self::verified_bot();
+        return $settings['search_bots'] && ! is_preview() && ! is_trackback() && self::verified_bot( $settings['bot_list'] );
     }
 
     private static function is_sitemap() {
@@ -42,22 +92,31 @@ final class Read_With_Care_Indexing {
         );
     }
 
-    private static function verified_bot() {
-        $agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+    public static function crawler_domains( $agent, $list ) {
+        $rules = self::parse_bot_list( $list );
+        if ( is_wp_error( $rules ) || ! $rules ) { return array(); }
+        $tokens = preg_split( '/[^a-z0-9._-]+/', strtolower( $agent ), -1, PREG_SPLIT_NO_EMPTY );
+        $domains = array();
+        foreach ( $rules as $mask => $suffixes ) {
+            foreach ( $tokens as $token ) {
+                if ( fnmatch( $mask, $token ) ) {
+                    $domains = array_merge( $domains, $suffixes );
+                    break;
+                }
+            }
+        }
+        $domains = array_unique( $domains );
+        sort( $domains );
+        return $domains;
+    }
+
+    private static function verified_bot( $list ) {
         $ip = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
-        if ( false === $ip ) {
-            return false;
-        }
-        if ( preg_match( '~\b(?:Yandex(?:Bot|Images|Video|MobileBot|AccessibilityBot|RenderResourcesBot|Webmaster|Pagechecker|Direct(?:Dyn)?|Partner|Metrika)|YaDirectFetcher)\b~i', $agent ) ) {
-            $domains = array( 'yandex.ru', 'yandex.net', 'yandex.com' );
-        } elseif ( preg_match( '~\bGooglebot\b~i', $agent ) ) {
-            $domains = array( 'googlebot.com' );
-        } elseif ( preg_match( '~\bbingbot\b~i', $agent ) ) {
-            $domains = array( 'search.msn.com' );
-        } else {
-            return false;
-        }
-        $key = 'read_with_care_crawler_' . md5( $domains[0] . '/' . $ip );
+        if ( false === $ip ) { return false; }
+        $agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+        $domains = self::crawler_domains( $agent, $list );
+        if ( ! $domains ) { return false; }
+        $key = 'read_with_care_bot_dns_' . md5( implode( ',', $domains ) . '/' . $ip );
         if ( get_transient( $key ) ) {
             return true;
         }
@@ -66,7 +125,7 @@ final class Read_With_Care_Indexing {
         $host = strtolower( rtrim( (string) gethostbyaddr( $ip ), '.' ) );
         foreach ( $domains as $domain ) {
             $suffix = '.' . $domain;
-            if ( substr( $host, -strlen( $suffix ) ) !== $suffix ) {
+            if ( $host !== $domain && substr( $host, -strlen( $suffix ) ) !== $suffix ) {
                 continue;
             }
             $ipv6 = false !== strpos( $ip, ':' );

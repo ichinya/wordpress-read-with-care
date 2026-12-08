@@ -238,6 +238,13 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match"):
             deploy.validate(self.root, "9.8.7")
 
+    def test_development_build_keeps_numeric_stable_tag(self):
+        package(self.root, "9.8.8-dev.1")
+        (self.root / "readme.txt").write_text("Stable tag: 9.8.7\n", encoding="utf-8")
+        self.assertEqual("9.8.8-dev.1", deploy.plugin_version(deploy.validate(self.root)))
+        with self.assertRaisesRegex(ValueError, "must match"):
+            deploy.validate(self.root, "9.8.8")
+
     def test_files_outside_package_are_rejected(self):
         secret = self.root / ".info"
         secret.mkdir()
