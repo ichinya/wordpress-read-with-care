@@ -77,34 +77,50 @@ function http_read_with_care( $url, array $cookies = array(), $fields = null, ar
 
 function reader_form_read_with_care( $html, $id, $action ) {
     $processor = new WP_HTML_Tag_Processor( $html );
-    $fields = array( 'action' => 'read_with_care_' . $action, 'post_id' => $id );
-    foreach ( array( 'read_with_care_nonce', 'read_with_care_token' ) as $name ) {
-        while ( $processor->next_tag( 'INPUT' ) ) {
-            if ( $name === $processor->get_attribute( 'name' ) ) {
+    $fields = null;
+    while ( $processor->next_tag( array( 'tag_closers' => 'visit' ) ) ) {
+        if ( 'FORM' === $processor->get_tag() ) {
+            if ( $processor->is_tag_closer() && ( $fields['action'] ?? '' ) === 'read_with_care_' . $action
+                && ( $fields['post_id'] ?? '' ) === (string) $id && ! empty( $fields['read_with_care_nonce'] ) && ! empty( $fields['read_with_care_token'] ) ) {
+                return $fields;
+            }
+            $fields = $processor->is_tag_closer() ? null : array();
+        } elseif ( null !== $fields && 'INPUT' === $processor->get_tag() ) {
+            $name = $processor->get_attribute( 'name' );
+            if ( in_array( $name, array( 'action', 'post_id', 'read_with_care_nonce', 'read_with_care_token' ), true ) ) {
                 $fields[ $name ] = $processor->get_attribute( 'value' );
-                break;
             }
         }
-        if ( empty( $fields[ $name ] ) ) {
-            throw new RuntimeException( 'Missing reader form field ' . $name );
-        }
     }
-    return $fields;
+    throw new RuntimeException( 'Missing reader form for article ' . $id . ' and action ' . $action );
 }
 
 function site_consent_read_with_care( $url ) {
-    $before = http_read_with_care( $url );
-    if ( false !== strpos( $before['body'], 'name="liliadna_consent_token"' ) ) {
-        preg_match( '/name="liliadna_consent_token" value="([^"]+)"/', $before['body'], $token );
-        $consent = http_read_with_care( home_url( '/' ), $before['cookies'], array(
+    // Complete a site-wide gate at the homepage so the article-specific form stays unconfirmed.
+    $home = home_url( '/' );
+    $front = http_read_with_care( $home );
+    if ( false !== strpos( $front['body'], 'name="rwc_choice_nonce"' ) ) {
+        $inputs = new WP_HTML_Tag_Processor( $front['body'] );
+        $fields = array( 'rwc_reader_confirm' => '1' );
+        while ( $inputs->next_tag( 'INPUT' ) ) {
+            $name = $inputs->get_attribute( 'name' );
+            if ( in_array( $name, array( 'rwc_choice_nonce', 'rwc_choice_id', 'rwc_choice_event' ), true ) ) {
+                $fields[ $name ] = $inputs->get_attribute( 'value' );
+            }
+        }
+        $consent = http_read_with_care( $home, $front['cookies'], $fields, array( 'Referer: ' . $home ) );
+    } elseif ( preg_match( '/name="liliadna_consent_token" value="([^"]+)"/', $front['body'], $token )
+        && false !== strpos( $front['body'], 'name="liliadna_consent_age"' ) ) {
+        $consent = http_read_with_care( $home, $front['cookies'], array(
             'liliadna_consent_token' => html_entity_decode( $token[1] ),
             'liliadna_consent_return' => $url, 'liliadna_consent_age' => '1', 'liliadna_consent_action' => 'allow',
         ) );
-        check_read_with_care( 303 === $consent['status'], 'Existing theme consent completed without changing settings' );
-        $GLOBALS['read_with_care_http_site_cookies'] = array_intersect_key( $consent['cookies'], array_flip( array( 'liliadna_access', 'liliadna_consent_csrf' ) ) );
-        $before = http_read_with_care( $url );
     }
-    return $before;
+    if ( isset( $consent ) ) {
+        check_read_with_care( 303 === $consent['status'], 'Site entry completed without accepting an article warning' );
+        $GLOBALS['read_with_care_http_site_cookies'] = $consent['cookies'];
+    }
+    return http_read_with_care( $url );
 }
 
 function cleanup_read_with_care() {

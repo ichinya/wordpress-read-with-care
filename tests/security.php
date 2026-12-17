@@ -168,6 +168,13 @@ try {
     add_filter( 'wp_die_handler', $die_handler );
     $old_method = $_SERVER['REQUEST_METHOD'] ?? null;
     $_SERVER['REQUEST_METHOD'] = 'POST';
+    if ( Read_With_Care_Site::bisclet_manages_cookies() ) {
+        $_COOKIE[ Bisclet_Entry::cookie_name() ] = Bisclet_Entry::token( array(
+            'consent_id' => wp_generate_uuid4(), 'event_id' => wp_generate_uuid4(),
+            'revision' => Bisclet::revision( Bisclet::conditions() ),
+            'categories' => array( 'necessary' => true, 'analytics' => false, 'marketing' => false ),
+        ), time() + 3600 );
+    }
     $_POST = reader_form_read_with_care( Read_With_Care_Public::form( $post_id, 'confirm', 'Read' ), (string) $post_id, 'confirm' );
     try {
         Read_With_Care_Access::submit();

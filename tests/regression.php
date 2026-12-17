@@ -143,17 +143,7 @@ try {
         // Persist current registry before separate HTTP processes read it.
         Read_With_Care_Media::flush();
         $url = get_permalink( $post_id );
-        $before = http_read_with_care( $url );
-        if ( false !== strpos( $before['body'], 'name="liliadna_consent_token"' ) ) {
-            preg_match( '/name="liliadna_consent_token" value="([^"]+)"/', $before['body'], $theme_token );
-            $site_consent = http_read_with_care( home_url( '/' ), $before['cookies'], array(
-                'liliadna_consent_token' => html_entity_decode( $theme_token[1] ),
-                'liliadna_consent_return' => $url, 'liliadna_consent_age' => '1', 'liliadna_consent_action' => 'allow',
-            ) );
-            check_read_with_care( 303 === $site_consent['status'], 'Existing theme consent completed without changing theme settings' );
-            $GLOBALS['read_with_care_http_site_cookies'] = array_intersect_key( $site_consent['cookies'], array_flip( array( 'liliadna_access', 'liliadna_consent_csrf' ) ) );
-            $before = http_read_with_care( $url );
-        }
+        $before = site_consent_read_with_care( $url );
         if ( ! is_dir( dirname( __DIR__ ) . '/artifacts' ) ) {
             mkdir( dirname( __DIR__ ) . '/artifacts' );
         }
@@ -197,7 +187,7 @@ try {
         $accepted_feed = http_read_with_care( add_query_arg( 'feed', 'rss2', home_url( '/' ) ), $accepted['cookies'] );
         check_read_with_care( false === strpos( $accepted_feed['body'], $secret ), 'Feed stays public even with accepted cookie' );
         $reset = http_read_with_care( admin_url( 'admin-post.php' ), $accepted['cookies'], reader_form_read_with_care( $after['body'], $post_id, 'reset' ) );
-        check_read_with_care( 303 === $reset['status'], 'Reset uses the same no-JavaScript form flow' );
+        check_read_with_care( 303 === $reset['status'], 'Reset uses the same no-JavaScript form flow', 'HTTP ' . $reset['status'] . ( preg_match( '~<div class="wp-die-message">(.*?)</div>~s', $reset['body'], $failure ) ? ': ' . wp_strip_all_tags( $failure[1] ) : '' ) );
         $hidden = http_read_with_care( $url, $reset['cookies'] );
         check_read_with_care( false === strpos( $hidden['body'], $secret ), 'Reset hides the material again' );
     }

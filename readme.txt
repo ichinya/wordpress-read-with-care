@@ -25,7 +25,7 @@ Readers can leave using the exit button or confirm that they are 18 or older to 
 1. In Plugins > Add Plugin, choose Upload Plugin, select the Read With Care ZIP file, install it and activate it.
 2. Open the Warnings menu. Review the three starter templates or add your own.
 3. Edit a post or page. In the Read With Care panel, choose a warning, enter the public teaser, and save.
-4. Read With Care sets a first-party browser cookie on the front end, including ordinary posts without warnings. Public pages, archives and REST responses send private, no-store cache headers. Disable shared page caching at your host and CDN for these responses and purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
+4. Read With Care needs its form cookie only on pages that require a reader confirmation. Read With Care alone asks for age or content confirmation and grants no analytics or marketing permission. With a compatible version of Bisclet active, a single form records the cookie choices and the confirmations required for the requested page. Available cookie categories are preselected on the first visit. Visitors can clear optional categories before submitting. Readers can continue with essential cookies alone, including with JavaScript disabled. Public pages, archives and REST responses send private, no-store cache headers. Disable shared page caching at your host and CDN for these responses and purge previously cached pages. Open the article in two independent browser sessions and confirm in one. The other session should still show the teaser.
 
 == Frequently Asked Questions ==
 
@@ -45,12 +45,12 @@ Keep Breeze Cache System enabled. With the standard Breeze 2.6.6 configuration, 
 
 = How do I add the consent withdrawal button to my footer? =
 
-To show a button for withdrawing site-wide cookie consent, enable the site entry screen in the Read With Care settings first.
+To show a button for resetting the site-wide age confirmation, enable the site entry screen in the Read With Care settings first.
 
 * **Block theme:** Open Appearance > Editor and edit the Footer template part. In the block inserter, search for `Read With Care` and choose “Отозвать согласие” (Withdraw consent). Move or copy the block to the desired position and save the footer.
 * **Widget area:** In Appearance > Widgets, add a Shortcode block to the footer widget area. Paste `[read_with_care_withdraw]` and save.
 
-The button uses the theme’s button styles. Readers see it after they give consent in that browser. Selecting it withdraws that consent and brings back the entry screen the next time they open a page that requires it. To test it, accept the entry notice, scroll to the footer and select the button.
+With Bisclet, the block or shortcode opens the shared settings. Readers can change cookie categories or reset their site entry there. The button uses the theme’s button styles. Readers see it after they give consent in that browser. Selecting it withdraws that consent and brings back the entry screen the next time they open a page that requires it. To test it, accept the entry notice, scroll to the footer and select the button.
 
 See screenshots 3–5 for both placement options and the button on the live page.
 

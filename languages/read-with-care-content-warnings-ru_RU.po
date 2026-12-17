@@ -429,6 +429,45 @@ msgstr "Укажите по одному имени или маске на ст�
 msgid "Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain."
 msgstr "Проверьте правило в строке %d. Укажите имя известного робота или маску, знак | и DNS-домен владельца."
 
+#: includes/site-access.php:329
+msgid "Reset site entry confirmation"
+msgstr "Сбросить подтверждение входа"
+
+#: includes/class-read-with-care-bisclet.php:77
+msgid "Save and continue"
+msgstr "Сохранить и продолжить"
+
+#: includes/class-read-with-care-bisclet.php:74
+#: includes/class-read-with-care-site.php:20
+msgid "I am at least 18 years old and wish to continue."
+msgstr "Мне исполнилось 18 лет, и я хочу продолжить."
+
+#: includes/class-read-with-care-bisclet.php:67
+msgid "Essential cookies remember your reading confirmation."
+msgstr "Необходимые cookie запомнят ваше подтверждение."
+
+#: includes/class-read-with-care-site.php:22
+msgid "Cookies and age confirmation"
+msgstr "Cookie и подтверждение возраста"
+
+#: includes/class-read-with-care-site.php:20
+msgid "Age confirmation"
+msgstr "Подтверждение возраста"
+
+#: includes/class-read-with-care-site.php:23
+msgid "Essential cookies remember your site entry for up to 180 days. You can reset this confirmation at any time."
+msgstr "Необходимые cookie запоминают подтверждение входа на срок до 180 дней. Его можно сбросить в любой момент."
+
+msgid "This site is intended for adults. Please confirm your age to enter."
+msgstr "Сайт предназначен для взрослых. Для входа подтвердите, что вам исполнилось 18 лет."
+
+msgid "Continue"
+msgstr "Продолжить"
+
+#: includes/site-access.php
+msgid "Cookie and entry settings"
+msgstr "Настройки cookie и входа"
+
 msgid "Site entry"
 msgstr "Вход на сайт"
 

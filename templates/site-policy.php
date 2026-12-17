@@ -14,7 +14,7 @@ $title = Read_With_Care_Site::copy( 'policy' )[0];
 <nav><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a></nav>
 <h1><?php echo esc_html( $title ); ?></h1>
 <?php echo Read_With_Care_Site::body( 'policy' ); ?>
-<?php if ( rwc_site_record() ) { rwc_site_footer_form(); } else { ?>
+<?php if ( rwc_site_record() && ( ! Read_With_Care_Site::bisclet_manages_cookies() || Bisclet_Entry::has_choice() ) ) { rwc_site_footer_form(); } else { ?>
 <p><a href="<?php echo esc_url( Read_With_Care_Site::url( 'banner' ) ); ?>">К экрану входа</a></p>
 <?php } ?>
 </main></body></html>

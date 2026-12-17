@@ -2,7 +2,7 @@
     "apiVersion": 3,
     "name": "read-with-care/withdraw",
     "title": "Отозвать согласие",
-    "description": "Кнопка для посетителей, которые ранее дали согласие на использование cookie.",
+    "description": "Позволяет посетителю сбросить подтверждение входа на сайт.",
     "category": "widgets",
     "icon": "privacy",
     "keywords": ["Read With Care", "cookie", "согласие"],

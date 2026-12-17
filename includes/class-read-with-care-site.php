@@ -6,20 +6,20 @@ final class Read_With_Care_Site {
     const BANNER = 'banner';
     const POLICY = 'policy';
 
+    public static function bisclet_manages_cookies() {
+        return is_callable( array( 'Bisclet_Entry', 'has_choice' ) );
+    }
+
     public static function enabled() {
         return ! empty( get_option( self::OPTION, array() )['enabled'] );
     }
 
     public static function defaults( $kind ) {
         if ( self::BANNER === $kind ) {
-            return array( 'Добро пожаловать', '<p>На сайте есть материалы для взрослых. Для входа подтвердите, что вам исполнилось 18 лет.</p><p>Мы используем cookie для работы сайта. С вашего согласия мы собираем статистику посещений. На страницах может появляться реклама.</p><p>Нажимая «Разрешить и войти», вы разрешаете использование cookie для аналитики и рекламы. До входа можно прочитать, как мы обрабатываем данные.</p>' );
+            return array( __( 'Age confirmation', 'read-with-care-content-warnings' ), __( 'This site is intended for adults. Please confirm your age to enter.', 'read-with-care-content-warnings' ) );
         }
-        return array( 'Cookie и обработка данных',
-            '<p>Здесь описано, какие данные используются при чтении сайта и как отозвать разрешение.</p>' .
-            '<h2>Работа сайта</h2><p>Технические cookie нужны для работы форм, входа и запоминания подтверждений. Разрешение на вход хранится в этом браузере до 180 дней. Для отдельных материалов сайт может запросить дополнительное подтверждение. Настройки чтения и закладки могут храниться в локальном хранилище браузера.</p>' .
-            '<h2>Статистика посещений</h2><p>С вашего согласия мы собираем статистику посещений.</p>' .
-            '<h2>Реклама</h2><p>На страницах могут появляться рекламные объявления. После разрешения рекламные сервисы могут получать сведения о странице, устройстве и показе объявления, использовать cookie для подбора рекламы, учёта показов и переходов.</p>' .
-            '<h2>Как отозвать разрешение</h2><p>Нажмите «Отозвать согласие на cookie» внизу страницы. При следующем открытии сайта вы снова увидите экран входа. Удалить ранее сохранённые cookie и данные локального хранилища можно в настройках браузера.</p>' );
+        return array( __( 'Cookies and age confirmation', 'read-with-care-content-warnings' ),
+            __( 'Essential cookies remember your site entry for up to 180 days. You can reset this confirmation at any time.', 'read-with-care-content-warnings' ) );
     }
 
     private static function public_page( $id ) {
@@ -42,6 +42,8 @@ final class Read_With_Care_Site {
     }
 
     public static function copy( $kind ) {
+        // Existing custom pages may say that entering accepts ads. Keep their saved content for standalone use.
+        if ( self::bisclet_manages_cookies() ) { return self::defaults( $kind ); }
         $p = self::page( $kind );
         return $p ? array( $p->post_title, $p->post_content ) : self::defaults( $kind );
     }
@@ -84,6 +86,9 @@ final class Read_With_Care_Site {
 
     public static function fields() {
         $saved = get_option( self::OPTION, array() );
+        if ( self::bisclet_manages_cookies() ) {
+            echo '<p>При активных Печеньках посетитель выбирает cookie и подтверждает возраст в одной форме. Для неё используются отдельные тексты о входе и условиях Bisclet. Выбранные ниже страницы сохраняют свои адреса и тексты для самостоятельной работы Read With Care.</p>';
+        }
         ?>
         <label class="rwc-check"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enabled]" value="1" <?php checked( self::enabled() ); ?>><?php esc_html_e( 'Show a notice before entering the site', 'read-with-care-content-warnings' ); ?></label>
         <?php foreach ( array( self::BANNER => __( 'Banner page', 'read-with-care-content-warnings' ), self::POLICY => __( 'Data policy page', 'read-with-care-content-warnings' ) ) as $kind => $label ) : ?>

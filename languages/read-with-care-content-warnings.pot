@@ -429,6 +429,45 @@ msgstr ""
 msgid "Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain."
 msgstr ""
 
+#: includes/site-access.php:329
+msgid "Reset site entry confirmation"
+msgstr ""
+
+#: includes/class-read-with-care-bisclet.php:77
+msgid "Save and continue"
+msgstr ""
+
+#: includes/class-read-with-care-bisclet.php:74
+#: includes/class-read-with-care-site.php:20
+msgid "I am at least 18 years old and wish to continue."
+msgstr ""
+
+#: includes/class-read-with-care-bisclet.php:67
+msgid "Essential cookies remember your reading confirmation."
+msgstr ""
+
+#: includes/class-read-with-care-site.php:22
+msgid "Cookies and age confirmation"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:20
+msgid "Age confirmation"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:23
+msgid "Essential cookies remember your site entry for up to 180 days. You can reset this confirmation at any time."
+msgstr ""
+
+msgid "This site is intended for adults. Please confirm your age to enter."
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+#: includes/site-access.php
+msgid "Cookie and entry settings"
+msgstr ""
+
 msgid "Site entry"
 msgstr ""
 

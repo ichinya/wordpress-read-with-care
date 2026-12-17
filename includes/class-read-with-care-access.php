@@ -28,7 +28,7 @@ final class Read_With_Care_Access {
     const CSRF = Read_With_Care_Storage::CSRF;
 
     public static function hooks() {
-        add_action( 'init', array( __CLASS__, 'browser_cookie' ), 1 );
+        add_action( 'template_redirect', array( __CLASS__, 'browser_cookie' ), -99 );
         foreach ( array( 'admin_post_read_with_care_confirm', 'admin_post_nopriv_read_with_care_confirm',
             'admin_post_read_with_care_reset', 'admin_post_nopriv_read_with_care_reset' ) as $hook ) {
             add_action( $hook, array( __CLASS__, 'submit' ) );
@@ -225,9 +225,14 @@ final class Read_With_Care_Access {
     }
 
     public static function browser_cookie() {
-        if ( ! is_admin() && '' === self::browser_id() ) {
-            self::cookie( self::CSRF, bin2hex( random_bytes( 24 ) ) );
+        if ( ! is_singular() || is_feed() || is_embed() || is_trackback() || ! in_array( self::request_method(), array( 'GET', 'POST' ), true ) ) { return; }
+        $id = get_queried_object_id();
+        if ( ! self::restricted( $id ) || post_password_required( $id ) ) { return; }
+        if ( apply_filters( 'liliadna_fox_public_read_request', false ) ) { return; }
+        if ( Read_With_Care_Site::bisclet_manages_cookies() && ! Bisclet_Entry::has_choice() ) {
+            Read_With_Care_Bisclet::screen( false, Read_With_Care_Bisclet::article() );
         }
+        if ( '' === self::browser_id() ) { self::cookie( self::CSRF, bin2hex( random_bytes( 24 ) ) ); }
     }
 
     public static function token( $id, $action, $expires = null ) {
@@ -348,7 +353,8 @@ final class Read_With_Care_Access {
         $id = absint( $post_id );
         $actions = array( 'read_with_care_confirm' => 'confirm', 'read_with_care_reset' => 'reset' );
         $action = $actions[ $requested ] ?? '';
-        if ( 'POST' !== self::request_method() || ! $id || (string) $id !== $post_id || '' === $action
+        if ( ( Read_With_Care_Site::bisclet_manages_cookies() && ! Bisclet_Entry::has_choice() )
+            || 'POST' !== self::request_method() || ! $id || (string) $id !== $post_id || '' === $action
             || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['read_with_care_nonce'] ?? '' ) ), 'read_with_care_reader_' . $action . '_' . $id )
             || ! self::request_origin_allowed() || ! self::restricted( $id ) || ! is_post_publicly_viewable( $id )
             || ! self::valid_token( $id, $action, $token ) ) {
@@ -361,31 +367,36 @@ final class Read_With_Care_Access {
                 wp_die( __( 'Could not reset your confirmation. Please try again.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 503 ) );
             }
         } else {
-            $providers = apply_filters( 'read_with_care_providers', array( 'local' => new Read_With_Care_Local_Provider() ) );
-            $required = self::warning( $id )['provider'];
-            $provider = is_array( $providers ) ? ( $providers[ $required ] ?? null ) : null;
-            $result = self::age_result( $required );
-            if ( null === $result && ! $provider instanceof Read_With_Care_Age_Provider ) {
-                wp_die( __( 'This confirmation method is currently unavailable. The material remains hidden.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 503 ) );
-            }
-            if ( null === $result ) {
-                try {
-                    $input = self::provider_input( $provider );
-                    $result = is_wp_error( $input ) ? null : $provider->verify( $id, $input );
-                } catch ( Throwable $error ) {
-                    wp_die( __( 'The verification service is currently unavailable. The material remains hidden.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 503 ) );
-                }
-            }
-            $saved = is_array( $result ) ? self::grant( $id, $result )
-                : new WP_Error( 'read_with_care_age_unknown', __( 'The service did not confirm your age. The material remains hidden.', 'read-with-care-content-warnings' ) );
-            if ( is_wp_error( $saved ) ) {
-                wp_die( esc_html( $saved->get_error_message() ), 'Read With Care', array( 'response' => 403 ) );
-            }
-            if ( ! $saved ) {
-                wp_die( __( 'Could not save your confirmation. Allow cookies and try again.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 403 ) );
-            }
+            self::confirm_article( $id );
         }
         wp_safe_redirect( get_permalink( $id ), 303 );
         exit;
+    }
+
+    /** Both the standalone and combined forms validate the request before reaching this point. */
+    public static function confirm_article( $id ) {
+        $providers = apply_filters( 'read_with_care_providers', array( 'local' => new Read_With_Care_Local_Provider() ) );
+        $required = self::warning( $id )['provider'];
+        $provider = is_array( $providers ) ? ( $providers[ $required ] ?? null ) : null;
+        $result = self::age_result( $required );
+        if ( null === $result && ! $provider instanceof Read_With_Care_Age_Provider ) {
+            wp_die( __( 'This confirmation method is currently unavailable. The material remains hidden.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 503 ) );
+        }
+        if ( null === $result ) {
+            try {
+                $input = self::provider_input( $provider );
+                $result = is_wp_error( $input ) ? null : $provider->verify( $id, $input );
+            } catch ( Throwable $error ) {
+                wp_die( __( 'The verification service is currently unavailable. The material remains hidden.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 503 ) );
+            }
+        }
+        $saved = is_array( $result ) ? self::grant( $id, $result )
+            : new WP_Error( 'read_with_care_age_unknown', __( 'The service did not confirm your age. The material remains hidden.', 'read-with-care-content-warnings' ) );
+        if ( is_wp_error( $saved ) ) {
+            wp_die( esc_html( $saved->get_error_message() ), 'Read With Care', array( 'response' => 403 ) );
+        }
+        if ( ! $saved ) {
+            wp_die( __( 'Could not save your confirmation. Allow cookies and try again.', 'read-with-care-content-warnings' ), 'Read With Care', array( 'response' => 403 ) );
+        }
     }
 }

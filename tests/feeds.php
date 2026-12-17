@@ -56,7 +56,7 @@ try {
     check_read_with_care( $renewed !== $link && 403 === http_read_with_care( $link )['status'], 'New consent never revives the old link' );
     $legacy = rwc_site_unpack( $first['cookies']['liliadna_access'] );
     unset( $legacy['feed_id'] );
-    $legacy_cookies = array( 'liliadna_access' => rwc_site_pack( $legacy ), 'liliadna_consent_csrf' => bin2hex( random_bytes( 32 ) ) );
+    $legacy_cookies = array_merge( $first['cookies'], array( 'liliadna_access' => rwc_site_pack( $legacy ), 'liliadna_consent_csrf' => bin2hex( random_bytes( 32 ) ) ) );
     $upgraded = http_read_with_care( home_url( '/' ), $legacy_cookies );
     $receipt = rwc_site_unpack( $upgraded['cookies']['liliadna_access'] );
     check_read_with_care( isset( $receipt['feed_id'] ) && $receipt['expires'] === $legacy['expires'], 'Existing consent gains a feed identity without extending its term' );
