@@ -78,6 +78,7 @@ final class Read_With_Care_Bisclet {
         <?php if ( $cookies ) { Bisclet_Entry::fields(); } ?>
         <button type="submit" class="read-with-care-button"><?php esc_html_e( 'Save and continue', 'read-with-care-content-warnings' ); ?></button>
         </form>
+        <?php if ( ! $settings && is_callable( array( 'Bisclet', 'gate_metrica_markup' ) ) ) { Bisclet::gate_metrica_markup(); } ?>
         <?php if ( $settings ) { rwc_site_settings_reset(); } ?>
         </main></body></html>
         <?php

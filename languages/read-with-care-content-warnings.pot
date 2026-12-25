@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T16:35:33+05:00\n"
+"POT-Creation-Date: 2026-12-25T10:09:11+05:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: read-with-care-content-warnings\n"
@@ -21,12 +21,157 @@ msgstr ""
 
 #. Description of the plugin
 #: read-with-care-content-warnings.php
-msgid "Show a public teaser and an 18+ warning before readers open selected posts and pages."
+msgid "Show a site entry notice with a data policy and independent content warnings for selected posts and pages."
 msgstr ""
 
 #. Author of the plugin
 #: read-with-care-content-warnings.php
 msgid "Ichi-nya"
+msgstr ""
+
+#: includes/admin-settings.php:5
+msgid "Site entry"
+msgstr ""
+
+#: includes/admin-settings.php:6
+msgid "Post warnings"
+msgstr ""
+
+#: includes/admin-settings.php:7
+msgid "Search crawlers"
+msgstr ""
+
+#: includes/admin-settings.php:8
+msgid "Diagnostics"
+msgstr ""
+
+#: includes/admin-settings.php:14
+msgid "Read With Care · Warning settings"
+msgstr ""
+
+#. translators: %s: installed plugin version.
+#: includes/admin-settings.php:15
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: includes/admin-settings.php:22
+msgid "Settings sections"
+msgstr ""
+
+#: includes/admin-settings.php:37
+msgid "Confirmation applies to"
+msgstr ""
+
+#: includes/admin-settings.php:39
+msgid "This article only"
+msgstr ""
+
+#: includes/admin-settings.php:39
+msgid "All articles with the same warning"
+msgstr ""
+
+#: includes/admin-settings.php:45
+msgid "Duration in hours"
+msgstr ""
+
+#: includes/admin-settings.php:47
+msgid "Enter 0 for a session cookie that expires after at most 12 hours, or 1–720 for a fixed duration. Up to 12 recent confirmations are saved."
+msgstr ""
+
+#: includes/admin-settings.php:50
+msgid "Ask again after a warning changes"
+msgstr ""
+
+#: includes/admin-settings.php:50
+msgid "Show the “Hide this material” button"
+msgstr ""
+
+#: includes/admin-settings.php:56
+msgid "Exclude restricted images from search engines"
+msgstr ""
+
+#: includes/admin-settings.php:56
+msgid "Allow access to XML sitemaps and their stylesheets through the theme login screen"
+msgstr ""
+
+#: includes/admin-settings.php:56
+msgid "Allow messenger and social network link preview bots through the site entry screen"
+msgstr ""
+
+#: includes/admin-settings.php:61
+msgid "Allow verified crawlers through the site entry screen"
+msgstr ""
+
+#: includes/admin-settings.php:63
+msgid "Allowed crawlers"
+msgstr ""
+
+#: includes/admin-settings.php:65
+msgid "Crawler list mode"
+msgstr ""
+
+#: includes/admin-settings.php:66
+msgid "Plugin defaults"
+msgstr ""
+
+#: includes/admin-settings.php:67
+msgid "Custom list"
+msgstr ""
+
+#: includes/admin-settings.php:70
+msgid "Edit list"
+msgstr ""
+
+#: includes/admin-settings.php:71
+msgid "Restore default list"
+msgstr ""
+
+#: includes/admin-settings.php:74
+msgid "Enter one crawler name or mask per line. An asterisk matches any part of a name, for example Googlebot*. For another provider, enter its mask and DNS domain, for example ExampleBot* | crawler.example.org. An empty list allows no crawlers."
+msgstr ""
+
+#: includes/admin-settings.php:80
+msgid "Changing settings other than the crawler list clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
+msgstr ""
+
+#. translators: %d: number of posts with a warning.
+#: includes/admin-settings.php:86
+#, php-format
+msgid "Posts with a warning: %d."
+msgstr ""
+
+#. translators: %d: number of posts with a warning.
+#: includes/admin-settings.php:87
+msgid "Check robots.txt"
+msgstr ""
+
+#: includes/admin-settings.php:92
+msgid "Rebuild the media index and clear the cache"
+msgstr ""
+
+#: includes/admin-settings.php:94
+msgid "Caching and search engines"
+msgstr ""
+
+#: includes/admin-settings.php:95
+msgid "The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress."
+msgstr ""
+
+#: includes/admin-settings.php:96
+msgid "Search engines can index the title and manual teaser. Anyone with a direct file URL can still open it. Robots rules limit crawling and do not control access."
+msgstr ""
+
+#: includes/admin-settings.php:99
+msgid "These rules are added to the virtual WordPress robots.txt file."
+msgstr ""
+
+#: includes/admin-settings.php:99
+msgid "External host: add these rules to its robots.txt or configure X-Robots-Tag on the file server."
+msgstr ""
+
+#: includes/admin-settings.php:102
+msgid "Filename prefixes cover image sizes and WebP/AVIF copies. They may also match other files with the same prefix. CDNs that rename files need a read_with_care_restricted_media_urls adapter."
 msgstr ""
 
 #: includes/class-read-with-care-access.php:53
@@ -49,31 +194,34 @@ msgstr ""
 msgid "Return to the home page"
 msgstr ""
 
-#: includes/class-read-with-care-access.php:238
+#: includes/class-read-with-care-access.php:261
 msgid "Confirmation was not received. The material remains hidden."
 msgstr ""
 
-#: includes/class-read-with-care-access.php:338
+#: includes/class-read-with-care-access.php:361
+#: includes/class-read-with-care-bisclet.php:34
+#: includes/site-access.php:192
 msgid "This form has expired. Return to the article and refresh the page."
 msgstr ""
 
-#: includes/class-read-with-care-access.php:344
+#: includes/class-read-with-care-access.php:367
 msgid "Could not reset your confirmation. Please try again."
 msgstr ""
 
-#: includes/class-read-with-care-access.php:352
+#: includes/class-read-with-care-access.php:383
 msgid "This confirmation method is currently unavailable. The material remains hidden."
 msgstr ""
 
-#: includes/class-read-with-care-access.php:359
+#: includes/class-read-with-care-access.php:390
 msgid "The verification service is currently unavailable. The material remains hidden."
 msgstr ""
 
-#: includes/class-read-with-care-access.php:363
+#: includes/class-read-with-care-access.php:394
 msgid "The service did not confirm your age. The material remains hidden."
 msgstr ""
 
-#: includes/class-read-with-care-access.php:368
+#: includes/class-read-with-care-access.php:399
+#: includes/class-read-with-care-bisclet.php:53
 msgid "Could not save your confirmation. Allow cookies and try again."
 msgstr ""
 
@@ -86,8 +234,8 @@ msgid "Warning text and actions"
 msgstr ""
 
 #: includes/class-read-with-care-admin.php:67
-#: includes/class-read-with-care-admin.php:260
-#: includes/class-read-with-care.php:46
+#: includes/class-read-with-care-admin.php:302
+#: includes/class-read-with-care.php:58
 msgid "Warning"
 msgstr ""
 
@@ -192,119 +340,55 @@ msgstr ""
 msgid "Settings and diagnostics"
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:180
+#: includes/class-read-with-care-admin.php:193
 msgid "Please submit the form."
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:183
+#: includes/class-read-with-care-admin.php:196
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:212
-msgid "Read With Care · Warning settings"
+#: includes/class-read-with-care-admin.php:286
+msgid "Breeze has full-page HTML caching enabled. Keep Cache System on. For pages that depend on consent, turn off Cache Full Page HTML under File Optimization or configure exclusions before WordPress, then purge Breeze and Varnish."
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:214
-msgid "Confirmation applies to"
+#: includes/class-read-with-care-admin.php:287
+msgid "An early WordPress page cache is configured. Check that pages requiring consent reach WordPress before a shared copy can be served. Purge older copies after changing the cache rules."
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:215
-msgid "This article only"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:215
-msgid "All articles with the same warning"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:218
-msgid "Duration in hours"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:218
-msgid "Enter 0 for a session cookie that expires after at most 12 hours, or 1–720 for a fixed duration. Up to 12 recent confirmations are saved."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:219
-msgid "Ask again after a warning changes"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:219
-msgid "Show the “Hide this material” button"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:219
-msgid "Exclude restricted images from search engines"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:220
-msgid "Allow access to XML sitemaps and their stylesheets through the theme login screen"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:221
-msgid "Allow verified Yandex crawlers (including the Yandex Advertising Network and Metrica), Google and Bing through the theme login screen"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:224
-msgid "Changing settings other than the crawler list clears previous confirmations. Clicking the button is a self-declaration of age (self_declared). VK and external verification services are not connected."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:226
-msgid "Caching and search engines"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:226
-msgid "Public responses use private, no-store and DONOTCACHEPAGE. Disable or configure shared HTML caches and CDNs before going live. The plugin cannot control caches that respond before WordPress loads. Purge existing copies when enabling warnings."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:227
-msgid "Search engines can index the title and manual teaser. Anyone with a direct file URL can still open it. Robots rules limit crawling and do not control access."
-msgstr ""
-
-#. translators: %d: number of posts with a warning.
-#: includes/class-read-with-care-admin.php:229
-#, php-format
-msgid "Posts with a warning: %d."
-msgstr ""
-
-#. translators: %d: number of posts with a warning.
-#: includes/class-read-with-care-admin.php:229
-msgid "Check robots.txt"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:232
-msgid "Rebuild the media index and clear the cache"
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:235
-msgid "These rules are added to the virtual WordPress robots.txt file."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:235
-msgid "External host: add these rules to its robots.txt or configure X-Robots-Tag on the file server."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:238
-msgid "Filename prefixes cover image sizes and WebP/AVIF copies. They may also match other files with the same prefix. CDNs that rename files need a read_with_care_restricted_media_urls adapter."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:246
-msgid "Read With Care detected an early WordPress cache. Disable shared HTML caching and purge existing copies before using warnings. The plugin cannot change a response served before it loads."
-msgstr ""
-
-#: includes/class-read-with-care-admin.php:249
+#: includes/class-read-with-care-admin.php:291
 msgid "Read With Care detected a physical robots.txt that overrides the WordPress rules. Copy the rules from the Read With Care settings into that file."
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:253
+#: includes/class-read-with-care-admin.php:295
 msgid "The Read With Care media index is unavailable. Public media listings are temporarily closed and conservative robots rules apply to uploads. Rebuild the index in the Read With Care settings and check for database or adapter errors."
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:266
+#: includes/class-read-with-care-admin.php:308
 msgid "Default warning"
 msgstr ""
 
-#: includes/class-read-with-care-admin.php:271
+#: includes/class-read-with-care-admin.php:313
 msgid "Settings"
+msgstr ""
+
+#: includes/class-read-with-care-bisclet.php:68
+msgid "Essential cookies remember your reading confirmation."
+msgstr ""
+
+#: includes/class-read-with-care-bisclet.php:76
+#: templates/site-banner.php:19
+msgid "I am at least 18 years old and wish to continue."
+msgstr ""
+
+#: includes/class-read-with-care-bisclet.php:79
+msgid "Save and continue"
+msgstr ""
+
+#. translators: %d is the line number in the crawler list.
+#: includes/class-read-with-care-indexing.php:68
+#, php-format
+msgid "Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain."
 msgstr ""
 
 #: includes/class-read-with-care-public.php:132
@@ -345,6 +429,61 @@ msgstr ""
 msgid "These comments require confirmation."
 msgstr ""
 
+#: includes/class-read-with-care-site.php:19
+msgid "Age confirmation"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:19
+msgid "This site is intended for adults. Please confirm your age to enter."
+msgstr ""
+
+#: includes/class-read-with-care-site.php:21
+#: templates/site-banner.php:15
+msgid "Cookies and age confirmation"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:22
+msgid "Essential cookies remember your site entry for up to 180 days. You can reset this confirmation at any time."
+msgstr ""
+
+#: includes/class-read-with-care-site.php:93
+msgid "Show a notice before entering the site"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:94
+msgid "Banner page"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:94
+msgid "Data policy page"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:100
+msgid "Built-in page"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:106
+msgid "Edit page text"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:108
+msgid "Preview page"
+msgstr ""
+
+#: includes/class-read-with-care-site.php:113
+msgid "The banner uses the selected page’s title and text. The plugin adds the confirmation form. Readers can open the data policy before entering."
+msgstr ""
+
+#: includes/class-read-with-care-site.php:114
+msgid "Withdrawal button in the footer"
+msgstr ""
+
+#. translators: %s: withdrawal shortcode shown in a code element.
+#: includes/class-read-with-care-site.php:117
+#, php-format
+msgid "Add the withdrawal block to the footer, or place %s in a Shortcode block. The button uses the theme’s styles and appears after consent."
+msgstr ""
+
 #: includes/class-read-with-care.php:12
 msgid "Standard 18+"
 msgstr ""
@@ -377,140 +516,53 @@ msgstr ""
 msgid "The text and images may be distressing. Continue only if you are prepared to see this content and are at least 18 years old."
 msgstr ""
 
-#: includes/class-read-with-care.php:46
+#: includes/class-read-with-care.php:58
 msgid "Warnings"
 msgstr ""
 
-#: includes/class-read-with-care.php:47
+#: includes/class-read-with-care.php:59
 msgid "Add warning"
 msgstr ""
 
-#: includes/class-read-with-care.php:47
+#: includes/class-read-with-care.php:59
 msgid "Edit warning"
 msgstr ""
 
-msgid "Breeze has full-page HTML caching enabled. Keep Cache System on. For pages that depend on consent, turn off Cache Full Page HTML under File Optimization or configure exclusions before WordPress, then purge Breeze and Varnish."
-msgstr ""
-
-msgid "An early WordPress page cache is configured. Check that pages requiring consent reach WordPress before a shared copy can be served. Purge older copies after changing the cache rules."
-msgstr ""
-
-msgid "The public entry banner can be cached. WordPress checks consent and fills in each browser’s form before sending a private response. Configure any full-page cache or CDN to pass personalized requests through to WordPress."
-msgstr ""
-
-msgid "Crawler access"
-msgstr ""
-
-msgid "Allow verified crawlers through the site entry screen"
-msgstr ""
-
-msgid "Allowed crawlers"
-msgstr ""
-
-msgid "Plugin defaults"
-msgstr ""
-
-msgid "Custom list"
-msgstr ""
-
-msgid "Crawler list mode"
-msgstr ""
-
-msgid "Edit list"
-msgstr ""
-
-msgid "Restore default list"
-msgstr ""
-
-msgid "Enter one crawler name or mask per line. An asterisk matches any part of a name, for example Googlebot*. For another provider, enter its mask and DNS domain, for example ExampleBot* | crawler.example.org. An empty list allows no crawlers."
-msgstr ""
-
-#, php-format
-msgid "Check crawler rule on line %d. Use a built-in name, or a name mask followed by | and the operator’s DNS domain."
-msgstr ""
-
-#: includes/site-access.php:329
-msgid "Reset site entry confirmation"
-msgstr ""
-
-#: includes/class-read-with-care-bisclet.php:77
-msgid "Save and continue"
-msgstr ""
-
-#: includes/class-read-with-care-bisclet.php:74
-#: includes/class-read-with-care-site.php:20
-msgid "I am at least 18 years old and wish to continue."
-msgstr ""
-
-#: includes/class-read-with-care-bisclet.php:67
-msgid "Essential cookies remember your reading confirmation."
-msgstr ""
-
-#: includes/class-read-with-care-site.php:22
-msgid "Cookies and age confirmation"
-msgstr ""
-
-#: includes/class-read-with-care-site.php:20
-msgid "Age confirmation"
-msgstr ""
-
-#: includes/class-read-with-care-site.php:23
-msgid "Essential cookies remember your site entry for up to 180 days. You can reset this confirmation at any time."
-msgstr ""
-
-msgid "This site is intended for adults. Please confirm your age to enter."
-msgstr ""
-
-msgid "Continue"
-msgstr ""
-
-#: includes/site-access.php
+#: includes/site-access.php:26
+#: includes/site-access.php:355
 msgid "Cookie and entry settings"
 msgstr ""
 
-msgid "Site entry"
+#: includes/site-access.php:340
+#: includes/site-access.php:356
+msgid "Reset site entry confirmation"
 msgstr ""
 
-msgid "Post warnings"
+#: templates/site-banner.php:21
+msgid "Continue"
 msgstr ""
 
-msgid "Search crawlers"
+#: blocks/withdraw/block.json
+msgctxt "block title"
+msgid "Отозвать согласие"
 msgstr ""
 
-msgid "Diagnostics"
+#: blocks/withdraw/block.json
+msgctxt "block description"
+msgid "Позволяет посетителю сбросить подтверждение входа на сайт."
 msgstr ""
 
-#, php-format
-msgid "Version %s"
+#: blocks/withdraw/block.json
+msgctxt "block keyword"
+msgid "Read With Care"
 msgstr ""
 
-msgid "Settings sections"
+#: blocks/withdraw/block.json
+msgctxt "block keyword"
+msgid "cookie"
 msgstr ""
 
-msgid "Show a notice before entering the site"
-msgstr ""
-
-msgid "Banner page"
-msgstr ""
-
-msgid "Data policy page"
-msgstr ""
-
-msgid "Built-in page"
-msgstr ""
-
-msgid "Edit page text"
-msgstr ""
-
-msgid "Preview page"
-msgstr ""
-
-msgid "The banner uses the selected page’s title and text. The plugin adds the confirmation form. Readers can open the data policy before entering."
-msgstr ""
-
-msgid "Withdrawal button in the footer"
-msgstr ""
-
-#, php-format
-msgid "Add the withdrawal block to the footer, or place %s in a Shortcode block. The button uses the theme’s styles and appears after consent."
+#: blocks/withdraw/block.json
+msgctxt "block keyword"
+msgid "согласие"
 msgstr ""

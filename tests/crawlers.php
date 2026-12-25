@@ -44,6 +44,32 @@ try {
         update_option( $option, Read_With_Care_Admin::sanitize_settings( array_merge( $effective, array( 'bot_list_mode' => 'default' ) ) ) );
         check_read_with_care( $old_fingerprint === Read_With_Care_Access::fingerprint( 0, true ), 'Reset preserves the pre-upgrade confirmation fingerprint' );
     }
+
+    $saved_server = $_SERVER;
+    $_SERVER['REMOTE_ADDR'] = '198.51.100.10';
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '5.255.253.1, 203.0.113.5';
+    check_read_with_care( '198.51.100.10' === Read_With_Care_Indexing::client_ip(), 'Direct public TCP peer ignores X-Forwarded-For spoofing' );
+    $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '5.255.253.1, 198.51.100.20, 127.0.0.1';
+    check_read_with_care( '198.51.100.20' === Read_With_Care_Indexing::client_ip(), 'Loopback proxy resolves rightmost external client IP from X-Forwarded-For' );
+    unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+    $_SERVER['HTTP_X_REAL_IP'] = '198.51.100.30';
+    check_read_with_care( '198.51.100.30' === Read_With_Care_Indexing::client_ip(), 'Loopback proxy falls back to public X-Real-IP when X-Forwarded-For is absent' );
+    $_SERVER['HTTP_X_REAL_IP'] = '10.0.0.5';
+    check_read_with_care( false === Read_With_Care_Indexing::client_ip(), 'Loopback proxy rejects private forwarded client IPs' );
+
+    check_read_with_care( Read_With_Care_Indexing::social_bot( 'TelegramBot (like TwitterBot)' ), 'TelegramBot is recognized as a social preview bot' );
+    check_read_with_care( Read_With_Care_Indexing::social_bot( 'Mozilla/5.0 (compatible; vkShare; +http://vk.com/dev/Share)' ), 'vkShare is recognized as a social preview bot' );
+    check_read_with_care( ! Read_With_Care_Indexing::social_bot( 'Mozilla/5.0 Chrome/120.0.0.0' ), 'Ordinary browser User-Agent is not a social preview bot' );
+
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $_SERVER['HTTP_USER_AGENT'] = 'TelegramBot (like TwitterBot)';
+    update_option( $option, array( 'search_bots' => 1, 'social_bots' => 1 ) );
+    check_read_with_care( true === Read_With_Care_Indexing::allow_public_read( false ), 'Enabled social preview bot bypasses the site entry gate' );
+    update_option( $option, array( 'search_bots' => 1, 'social_bots' => 0 ) );
+    check_read_with_care( false === Read_With_Care_Indexing::allow_public_read( false ), 'Disabled social preview setting keeps the site entry gate active' );
+    $_SERVER = $saved_server;
+
     echo "SUCCESS: $checks crawler settings checks\n";
 } finally {
     null === $old_settings ? delete_option( $option ) : update_option( $option, $old_settings );

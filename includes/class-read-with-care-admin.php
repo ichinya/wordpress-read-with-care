@@ -233,7 +233,8 @@ final class Read_With_Care_Admin {
             'hours' => min( 720, absint( $input['hours'] ?? 0 ) ), 'repeat' => empty( $input['repeat'] ) ? 0 : 1,
             'reset' => empty( $input['reset'] ) ? 0 : 1, 'images' => empty( $input['images'] ) ? 0 : 1,
             'public_sitemaps' => empty( $input['public_sitemaps'] ) ? 0 : 1,
-            'search_bots' => empty( $input['search_bots'] ) ? 0 : 1 );
+            'search_bots' => empty( $input['search_bots'] ) ? 0 : 1,
+            'social_bots' => empty( $input['social_bots'] ) ? 0 : 1 );
         if ( array_diff_assoc( $settings, $saved ) ) {
             update_option( Read_With_Care_Storage::OPTION_POLICY_EPOCH, wp_generate_uuid4(), false );
         } else {

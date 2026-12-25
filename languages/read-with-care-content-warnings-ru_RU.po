@@ -514,3 +514,7 @@ msgstr "Кнопка «Отозвать согласие» в подвале"
 #, php-format
 msgid "Add the withdrawal block to the footer, or place %s in a Shortcode block. The button uses the theme’s styles and appears after consent."
 msgstr "Добавьте в подвал блок «Отозвать согласие» или вставьте %s в блок «Шорткод». Кнопка использует стили темы и появляется после согласия."
+
+#: includes/admin-settings.php:56
+msgid "Allow messenger and social network link preview bots through the site entry screen"
+msgstr "Пропускать роботов превью мессенджеров и соцсетей через экран входа"

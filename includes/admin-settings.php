@@ -53,7 +53,7 @@ $sections = array(
                 </section>
                 <section class="rwc-panel" id="rwc-crawlers" aria-labelledby="rwc-crawlers-title">
                     <h2 id="rwc-crawlers-title"><?php echo esc_html( $sections['crawlers'][1] ); ?></h2>
-                    <?php foreach ( array( 'images' => __( 'Exclude restricted images from search engines', 'read-with-care-content-warnings' ), 'public_sitemaps' => __( 'Allow access to XML sitemaps and their stylesheets through the theme login screen', 'read-with-care-content-warnings' ) ) as $key => $label ) : ?>
+                    <?php foreach ( array( 'images' => __( 'Exclude restricted images from search engines', 'read-with-care-content-warnings' ), 'public_sitemaps' => __( 'Allow access to XML sitemaps and their stylesheets through the theme login screen', 'read-with-care-content-warnings' ), 'social_bots' => __( 'Allow messenger and social network link preview bots through the site entry screen', 'read-with-care-content-warnings' ) ) as $key => $label ) : ?>
                         <label class="rwc-check"><input type="checkbox" name="<?php echo esc_attr( $option . '[' . $key . ']' ); ?>" value="1" <?php checked( $s[ $key ], 1 ); ?>><?php echo esc_html( $label ); ?></label>
                     <?php endforeach; ?>
                     <div class="rwc-crawler-access">

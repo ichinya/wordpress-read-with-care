@@ -12,6 +12,26 @@ final class Read_With_Care_Indexing {
             'YandexDirectDyn', 'YandexPartner', 'YandexMetrika', 'YaDirectFetcher' ) ),
         'bing' => array( 'domains' => array( 'search.msn.com' ), 'bots' => array( 'bingbot' ) ),
     );
+    private const SOCIAL_BOTS = array(
+        'TelegramBot',
+        'vkShare',
+        'VKRobot',
+        'WhatsApp',
+        'Discordbot',
+        'Twitterbot',
+        'facebookexternalhit',
+        'Facebot',
+        'Slackbot',
+        'Slack-ImgProxy',
+        'LinkedInBot',
+        'Pinterestbot',
+        'Viber',
+        'Odnoklassniki',
+        'OKBot',
+        'SkypeUriPreview',
+        'Applebot',
+        'Mastodon',
+    );
 
     public static function default_bot_list() {
         return implode( "\n", array_merge( ...array_column( self::PROVIDERS, 'bots' ) ) );
@@ -60,7 +80,13 @@ final class Read_With_Care_Indexing {
         if ( $settings['public_sitemaps'] && self::is_sitemap() ) {
             return true;
         }
-        return $settings['search_bots'] && ! is_preview() && ! is_trackback() && self::verified_bot( $settings['bot_list'] );
+        if ( is_preview() || is_trackback() ) {
+            return false;
+        }
+        if ( ! empty( $settings['social_bots'] ) && self::social_bot() ) {
+            return true;
+        }
+        return $settings['search_bots'] && self::verified_bot( $settings['bot_list'] );
     }
 
     private static function is_sitemap() {
@@ -110,8 +136,49 @@ final class Read_With_Care_Indexing {
         return $domains;
     }
 
+    public static function social_bot( $agent = null ) {
+        $agent = null === $agent ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) : (string) $agent;
+        if ( '' === $agent ) { return false; }
+        $tokens = preg_split( '/[^a-z0-9._-]+/', strtolower( $agent ), -1, PREG_SPLIT_NO_EMPTY );
+        $masks = array_map( 'strtolower', self::SOCIAL_BOTS );
+        foreach ( $tokens as $token ) {
+            if ( in_array( $token, $masks, true ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function public_ip( $value ) {
+        return filter_var( trim( (string) $value ), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+    }
+
+    public static function client_ip() {
+        $remote = trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+        if ( ! filter_var( $remote, FILTER_VALIDATE_IP ) ) {
+            return false;
+        }
+        $public = self::public_ip( $remote );
+        if ( false !== $public ) {
+            return $public;
+        }
+        // Only trust proxy headers when TCP peer is a local/private reverse proxy (e.g. Varnish/Nginx),
+        // reading the rightmost external address added by the proxy so clients cannot spoof earlier hops.
+        $forwarded = wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '' );
+        if ( is_string( $forwarded ) && '' !== trim( $forwarded ) ) {
+            foreach ( array_reverse( explode( ',', $forwarded ) ) as $candidate ) {
+                $ip = self::public_ip( $candidate );
+                if ( false !== $ip ) {
+                    return $ip;
+                }
+            }
+            return false;
+        }
+        return self::public_ip( wp_unslash( $_SERVER['HTTP_X_REAL_IP'] ?? '' ) );
+    }
+
     private static function verified_bot( $list ) {
-        $ip = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+        $ip = self::client_ip();
         if ( false === $ip ) { return false; }
         $agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
         $domains = self::crawler_domains( $agent, $list );

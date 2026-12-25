@@ -49,7 +49,7 @@ final class Read_With_Care {
         $stored['bot_list'] = 'default' === $mode ? $default_list : ( $stored['bot_list'] ?? '' );
         return wp_parse_args( $stored, array(
             'scope' => 'post', 'hours' => 0, 'repeat' => 1, 'reset' => 1, 'images' => 1,
-            'public_sitemaps' => 1, 'search_bots' => 1,
+            'public_sitemaps' => 1, 'search_bots' => 1, 'social_bots' => 1,
         ) );
     }
 
