@@ -25,6 +25,17 @@ require_once READ_WITH_CARE_DIR . 'includes/class-read-with-care-site.php';
 require_once READ_WITH_CARE_DIR . 'includes/site-access.php';
 
 add_action( 'init', array( 'Read_With_Care', 'translations' ), 0 );
+// Language packs on WordPress.org may lag behind unreleased strings on main.
+add_filter( 'gettext_read-with-care-content-warnings', static function ( $translation, $text ) {
+    if ( $translation !== $text || 'ru_RU' !== determine_locale() ) { return $translation; }
+    static $catalog;
+    if ( null === $catalog ) {
+        $mo = READ_WITH_CARE_DIR . 'languages/read-with-care-content-warnings-ru_RU.mo';
+        $catalog = class_exists( 'MO' ) ? new MO() : false;
+        if ( ! $catalog || ! is_readable( $mo ) || ! $catalog->import_from_file( $mo ) ) { $catalog = false; }
+    }
+    return $catalog ? $catalog->translate( $text ) : $translation;
+}, 5, 2 );
 add_action( 'init', array( 'Read_With_Care', 'register' ) );
 add_action( 'init', array( 'Read_With_Care', 'upgrade' ), 20 );
 register_activation_hook( READ_WITH_CARE_FILE, array( 'Read_With_Care', 'activate' ) );
